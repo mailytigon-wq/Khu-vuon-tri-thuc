@@ -775,6 +775,72 @@
             r3ActiveSlot: 0
         };
 
+// ==========================================
+// HE THONG THEO DOI LUOT CHOI
+// ==========================================
+
+const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyPtTmdSIr06fDxYS3TOWTxS6dpA7_VbZjk0y8HKkRp5gcu0u7D4dfuSG9KxovL9OAd/exec";
+
+let trackingSessionId = "";
+let trackingStartTime = 0;
+let trackingFinished = false;
+
+// Gui du lieu len Google Sheets
+function sendGameTracking(data) {
+    if (!trackingSessionId) return;
+
+    fetch(GOOGLE_SCRIPT_URL, {
+        method: "POST",
+        mode: "no-cors",
+        headers: {
+            "Content-Type": "text/plain;charset=UTF-8"
+        },
+        body: JSON.stringify({
+            hoTen: gameState.studentName,
+            sessionId: trackingSessionId,
+            ...data
+        })
+    }).catch(error => {
+        console.error("Loi gui du lieu:", error);
+    });
+}
+
+// Tao mot luot choi moi
+function startTrackingSession() {
+    trackingSessionId =
+        "KVTT-" + Date.now() + "-" +
+        Math.random().toString(36).substring(2, 10);
+
+    trackingStartTime = Date.now();
+    trackingFinished = false;
+
+    sendGameTracking({
+        event: "start"
+    });
+}
+
+// Luu diem tung vong
+function saveTrackingRound(roundNumber) {
+    sendGameTracking({
+        event: "round",
+        round: roundNumber,
+        score: gameState.roundScores[roundNumber]
+    });
+}
+
+// Luu ket qua khi hoan thanh
+function finishGameTracking() {
+    if (trackingFinished) return;
+
+    trackingFinished = true;
+
+    sendGameTracking({
+        event: "finish",
+        totalScore: gameState.score,
+        correctCount: gameState.totalCompleted
+    });
+}
+
         // Hàm xáo trộn mảng (Fisher-Yates) để đáp án không bao giờ cố định một chỗ
         function shuffleArray(arr) {
             const copy = [...arr];
@@ -803,7 +869,10 @@
 
             errorMsg.classList.add('hidden');
             gameState.studentName = nameVal;
+gameState.studentName = nameVal;
 
+// Bat dau ghi nhan luot choi
+startTrackingSession();
             // Lưu tên và cập nhật HUD
             document.getElementById('hud-student-name').textContent = gameState.studentName;
             document.getElementById('screen-start').classList.add('hidden');
@@ -1211,6 +1280,7 @@
                         } else {
                             // Hoàn thành Vòng 1!
                             bloomFlower(1);
+saveTrackingRound(1);
                             updateHUD('Vòng 1: Bé Vui Học Tiếng Việt', 15, 15);
                             const cheer = `Tuyệt vời quá ${gameState.studentName} ơi! Bông hoa Vòng 1 đã nở rực rỡ rồi! Chúng mình cùng bước sang Vòng 2: Bé Tài Giỏi Tiếng Việt nhé!`;
                             speakVietnamese(cheer);
@@ -1509,6 +1579,7 @@
                         if (gameState.r2MatchedIds.length === R2_MATCH_PAIRS.length) {
                             // Hoàn thành Vòng 2!
                             bloomFlower(2);
+saveTrackingRound(2);
                             updateHUD('Vòng 2: Bé Tài Giỏi Tiếng Việt', 8, 8);
                             const cheer = `Hoan hô ${gameState.studentName}! Con đã mở được cánh cửa Ngôi nhà tri thức và làm nở bông hoa Vòng 2! Bây giờ chúng mình cùng tiến vào Vòng 3: Bé Thông Minh – Chinh Phục Toán Học nhé!`;
                             speakVietnamese(cheer);
@@ -1853,6 +1924,9 @@
                             bloomFlower(3);
                             updateHUD('Vòng 3: Bé Thông Minh Toán Học', 7, 7);
                             showEndScreen();
+// Luu ket qua vong 3 va tong ket
+saveTrackingRound(3);
+finishGameTracking();
                         }
                     }
                 );
@@ -1895,6 +1969,8 @@
             gameState.roundScores = { 1: 0, 2: 0, 3: 0 };
             gameState.totalCompleted = 0;
             gameState.totalCorrectFirstTry = 0;
+// Tao luot choi moi khi hoc sinh bam CHOI LAI
+startTrackingSession();
 
             // Reset 3 bông hoa
             [1, 2, 3].forEach(num => {
