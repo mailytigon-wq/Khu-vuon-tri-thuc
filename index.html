@@ -1,0 +1,1934 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Khu Vườn Tri Thức - Trò Chơi Học Tập Lớp 1</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Quicksand & Nunito chuẩn chữ Việt dễ đọc cho học sinh lớp 1 -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&family=Quicksand:wght@600;700&display=swap" rel="stylesheet">
+    <!-- Tone.js cho hiệu ứng âm thanh sinh động -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+    <!-- Canvas Confetti cho hiệu ứng pháo hoa, hoa nở -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+    <style>
+        :root {
+            --sky-top: #7dd3fc;
+            --sky-bottom: #e0f2fe;
+            --grass-light: #86efac;
+            --grass-dark: #22c55e;
+            --pink-accent: #f472b6;
+            --red-apple: #ef4444;
+        }
+
+        * {
+            box-sizing: border-box;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            font-family: 'Nunito', 'Quicksand', sans-serif;
+            margin: 0;
+            padding: 0;
+            overflow-x: hidden;
+            background: linear-gradient(180deg, #bae6fd 0%, #e0f2fe 55%, #bbf7d0 55%, #4ade80 100%);
+            min-height: 100vh;
+            color: #1e293b;
+        }
+
+        /* Hiệu ứng nổi 3D cho nút bấm và thẻ bài */
+        .btn-3d {
+            transition: all 0.15s cubic-bezier(0.34, 1.56, 0.64, 1);
+            box-shadow: 0 6px 0 rgba(0, 0, 0, 0.18), 0 10px 20px rgba(0, 0, 0, 0.12);
+        }
+        .btn-3d:hover {
+            transform: translateY(-2px);
+            filter: brightness(1.04);
+        }
+        .btn-3d:active {
+            transform: translateY(4px);
+            box-shadow: 0 2px 0 rgba(0, 0, 0, 0.18), 0 4px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        .card-3d {
+            background: rgba(255, 255, 255, 0.96);
+            border-radius: 28px;
+            box-shadow: 0 12px 30px rgba(15, 23, 42, 0.12), inset 0 -4px 0 rgba(203, 213, 225, 0.6);
+            border: 4px solid #ffffff;
+        }
+
+        /* Quả táo 3D bóng bẩy */
+        .apple-3d {
+            background: radial-gradient(circle at 30% 28%, #ff8787 0%, #ef4444 45%, #b91c1c 100%);
+            box-shadow: inset -6px -8px 14px rgba(127, 29, 29, 0.5), inset 4px 4px 10px rgba(255, 255, 255, 0.6), 0 10px 18px rgba(185, 28, 28, 0.35);
+            border-radius: 48% 48% 52% 52% / 45% 45% 55% 55%;
+            position: relative;
+            transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+        .apple-3d::before {
+            content: '';
+            position: absolute;
+            top: -10px;
+            left: 50%;
+            width: 6px;
+            height: 14px;
+            background: #78350f;
+            border-radius: 4px;
+            transform: translateX(-50%) rotate(10deg);
+        }
+        .apple-3d::after {
+            content: '';
+            position: absolute;
+            top: -12px;
+            left: 54%;
+            width: 18px;
+            height: 10px;
+            background: linear-gradient(135deg, #4ade80, #16a34a);
+            border-radius: 12px 0 12px 0;
+            transform: rotate(-15deg);
+        }
+        .apple-selected {
+            transform: scale(1.14) rotate(-3deg);
+            ring: 6px solid #facc15;
+            box-shadow: 0 0 0 6px #fde047, 0 15px 25px rgba(234, 179, 8, 0.5);
+        }
+
+        /* Giỏ mây 3D */
+        .basket-3d {
+            background: linear-gradient(180deg, #f59e0b 0%, #d97706 60%, #b45309 100%);
+            border-radius: 14px 14px 36px 36px;
+            border-top: 8px solid #fef08a;
+            box-shadow: inset 0 -6px 12px rgba(120, 53, 15, 0.5), 0 8px 16px rgba(146, 64, 14, 0.3);
+        }
+
+        /* Animation bay lượn nhẹ nhàng */
+        @keyframes floatSlow {
+            0%, 100% { transform: translateY(0px) rotate(0deg); }
+            50% { transform: translateY(-10px) rotate(2deg); }
+        }
+        .animate-float {
+            animation: floatSlow 3.5s ease-in-out infinite;
+        }
+
+        @keyframes pulseGlow {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.06); }
+        }
+        .animate-pulse-gentle {
+            animation: pulseGlow 2.2s ease-in-out infinite;
+        }
+
+        @keyframes shakeWrong {
+            0%, 100% { transform: translateX(0); }
+            20%, 60% { transform: translateX(-8px); }
+            40%, 80% { transform: translateX(8px); }
+        }
+        .animate-shake {
+            animation: shakeWrong 0.45s ease-in-out;
+        }
+
+        /* Mây trôi nền */
+        .cloud {
+            background: #ffffff;
+            border-radius: 100px;
+            position: absolute;
+            opacity: 0.85;
+            box-shadow: 0 8px 16px rgba(14, 165, 233, 0.12);
+        }
+        .cloud::before, .cloud::after {
+            content: '';
+            position: absolute;
+            background: #ffffff;
+            border-radius: 50%;
+        }
+
+        /* Nút bàn phím số cho Vòng 3 */
+        .num-key {
+            background: linear-gradient(180deg, #ffffff 0%, #f1f5f9 100%);
+            border: 3px solid #38bdf8;
+            box-shadow: 0 4px 0 #0284c7;
+        }
+        .num-key:active {
+            transform: translateY(3px);
+            box-shadow: 0 1px 0 #0284c7;
+        }
+
+        /* Đảm bảo không cuộn ngang */
+        .game-container {
+            max-width: 1040px;
+            margin: 0 auto;
+            position: relative;
+            z-index: 10;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between relative">
+
+    <!-- CẢNH NỀN KHU VƯỜN HOẠT HÌNH 3D -->
+    <div class="fixed inset-0 pointer-events-none overflow-hidden z-0">
+        <!-- Mặt trời tươi cười -->
+        <div class="absolute top-4 right-6 w-20 h-20 md:w-24 md:h-24 rounded-full bg-gradient-to-br from-yellow-200 via-yellow-400 to-orange-400 shadow-[0_0_40px_rgba(250,204,21,0.8)] flex items-center justify-center animate-float">
+            <span class="text-3xl md:text-4xl">☀️</span>
+        </div>
+        <!-- Mây trắng -->
+        <div class="cloud w-32 h-10 top-10 left-8 hidden sm:block"></div>
+        <div class="cloud w-40 h-12 top-16 left-1/3 hidden md:block"></div>
+        <!-- Đồi cỏ xanh phía dưới -->
+        <div class="absolute -bottom-16 -left-10 w-[120%] h-44 bg-gradient-to-t from-green-600 to-green-400 rounded-t-[100%] opacity-90"></div>
+        <!-- Trang trí hoa lá góc dưới -->
+        <div class="absolute bottom-2 left-4 text-4xl md:text-5xl animate-float">🌷🌼🦋</div>
+        <div class="absolute bottom-2 right-4 text-4xl md:text-5xl animate-float" style="animation-delay: 1s;">🌻🐇🌳</div>
+    </div>
+
+    <!-- THANH TRẠNG THÁI TRÊN CÙNG (Ẩn ở màn hình bắt đầu) -->
+    <header id="top-hud" class="hidden relative z-20 w-full px-3 pt-3 pb-1">
+        <div class="game-container bg-white/95 backdrop-blur-md rounded-3xl px-4 py-2.5 shadow-lg border-4 border-sky-200 flex flex-wrap items-center justify-between gap-2">
+            <!-- Thông tin học sinh -->
+            <div class="flex items-center gap-2.5">
+                <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-pink-400 to-rose-500 text-white flex items-center justify-center text-2xl shadow-md">
+                    🧚‍♀️
+                </div>
+                <div>
+                    <div class="text-xs font-bold text-sky-600 uppercase tracking-wider">Học sinh</div>
+                    <div id="hud-student-name" class="text-base md:text-lg font-black text-slate-800 leading-tight">Bé Ngoan</div>
+                </div>
+            </div>
+
+            <!-- 3 Bông hoa tiến độ 3 vòng -->
+            <div class="flex items-center gap-2 bg-green-50 px-3 py-1.5 rounded-2xl border-2 border-green-200">
+                <div id="flower-round-1" class="flex flex-col items-center px-1.5 transition-all duration-500">
+                    <span class="text-2xl filter grayscale opacity-50" id="flower-icon-1">🌸</span>
+                    <span class="text-[11px] font-extrabold text-slate-600">Vòng 1</span>
+                </div>
+                <div class="w-4 h-1 bg-green-200 rounded-full"></div>
+                <div id="flower-round-2" class="flex flex-col items-center px-1.5 transition-all duration-500">
+                    <span class="text-2xl filter grayscale opacity-50" id="flower-icon-2">🌺</span>
+                    <span class="text-[11px] font-extrabold text-slate-600">Vòng 2</span>
+                </div>
+                <div class="w-4 h-1 bg-green-200 rounded-full"></div>
+                <div id="flower-round-3" class="flex flex-col items-center px-1.5 transition-all duration-500">
+                    <span class="text-2xl filter grayscale opacity-50" id="flower-icon-3">🌻</span>
+                    <span class="text-[11px] font-extrabold text-slate-600">Vòng 3</span>
+                </div>
+            </div>
+
+            <!-- Điểm số & Các nút chức năng -->
+            <div class="flex items-center gap-2">
+                <div class="bg-amber-100 border-2 border-amber-300 px-3.5 py-1.5 rounded-2xl flex items-center gap-1.5">
+                    <span class="text-xl">⭐</span>
+                    <span id="hud-score" class="text-lg md:text-xl font-black text-amber-700">0</span>
+                    <span class="text-xs font-bold text-amber-600">điểm</span>
+                </div>
+
+                <!-- Nút Hướng dẫn vòng chơi -->
+                <button onclick="showRoundHelp()" title="Hướng dẫn cách chơi" class="btn-3d w-11 h-11 rounded-2xl bg-sky-500 text-white font-black text-xl flex items-center justify-center">
+                    ?
+                </button>
+
+                <!-- Nút Bật/Tắt Âm thanh -->
+                <button id="btn-sound-toggle" onclick="toggleSound()" title="Bật / Tắt âm thanh" class="btn-3d w-11 h-11 rounded-2xl bg-emerald-500 text-white text-xl flex items-center justify-center">
+                    🔊
+                </button>
+            </div>
+        </div>
+
+        <!-- Thanh tiến độ chi tiết của vòng hiện tại -->
+        <div class="game-container mt-2 px-1">
+            <div class="bg-white/90 rounded-full p-1 shadow-sm border-2 border-white flex items-center gap-3">
+                <span id="hud-round-title" class="text-xs md:text-sm font-black text-emerald-700 pl-3 whitespace-nowrap">Vòng 1: Bé Vui Học Tiếng Việt</span>
+                <div class="flex-1 h-3.5 bg-slate-200 rounded-full overflow-hidden">
+                    <div id="hud-progress-bar" class="h-full bg-gradient-to-r from-green-400 via-emerald-500 to-teal-500 rounded-full transition-all duration-500" style="width: 0%"></div>
+                </div>
+                <span id="hud-progress-text" class="text-xs md:text-sm font-black text-slate-700 pr-3 whitespace-nowrap">0/8</span>
+            </div>
+        </div>
+    </header>
+
+    <!-- KHU VỰC NỘI DUNG CHÍNH -->
+    <main class="relative z-10 flex-1 flex items-center justify-center px-3 py-4">
+        <div class="game-container w-full">
+
+            <!-- ================= MÀN HÌNH 1: BẮT ĐẦU ================= -->
+            <section id="screen-start" class="card-3d p-6 md:p-10 text-center max-w-2xl mx-auto relative overflow-hidden">
+                <!-- Các nhân vật 3D minh họa sinh động -->
+                <div class="flex justify-center items-end gap-3 md:gap-6 mb-3">
+                    <div class="text-5xl md:text-6xl animate-float" style="animation-delay: 0.2s;">🍎</div>
+                    <div class="text-6xl md:text-7xl animate-float">🧚‍♀️</div>
+                    <div class="text-5xl md:text-6xl animate-float" style="animation-delay: 0.5s;">🐝</div>
+                    <div class="text-5xl md:text-6xl animate-float" style="animation-delay: 0.8s;">🐇</div>
+                </div>
+
+                <div class="inline-block bg-gradient-to-r from-pink-500 via-rose-500 to-red-500 text-white text-xs md:text-sm font-extrabold px-4 py-1 rounded-full mb-2 shadow">
+                    ✨ CHƯƠNG TRÌNH ÔN TẬP LỚP 1 ✨
+                </div>
+
+                <h1 class="text-3xl sm:text-4xl md:text-5xl font-black text-transparent bg-clip-text bg-gradient-to-r from-emerald-600 via-green-600 to-sky-600 tracking-tight mb-2 drop-shadow-sm">
+                    KHU VƯỜN TRI THỨC
+                </h1>
+
+                <p class="text-base md:text-xl font-extrabold text-pink-600 mb-6">
+                    "Cùng khám phá – Cùng học vui – Cùng chinh phục!"
+                </p>
+
+                <!-- Khu vườn táo & hoa nhỏ -->
+                <div class="bg-gradient-to-b from-sky-50 to-green-50 border-3 border-green-200 rounded-3xl p-5 md:p-6 mb-6 shadow-inner">
+                    <label for="input-student-name" class="block text-base md:text-lg font-extrabold text-slate-700 mb-2">
+                        🌱 Con hãy nhập họ và tên của mình nhé:
+                    </label>
+                    <input
+                        id="input-student-name"
+                        type="text"
+                        maxlength="35"
+                        placeholder="Ví dụ: Nguyễn Minh An..."
+                        class="w-full max-w-md mx-auto block text-center text-lg md:text-xl font-extrabold text-slate-800 bg-white border-4 border-sky-300 focus:border-pink-400 focus:outline-none rounded-2xl px-4 py-3 shadow-sm transition"
+                    />
+                    <p id="name-error-msg" class="hidden text-red-500 font-bold text-sm mt-2">
+                        Con ơi, hãy nhập tên của mình trước khi vào vườn nhé! 🌸
+                    </p>
+                </div>
+
+                <button
+                    onclick="startGame()"
+                    class="btn-3d bg-gradient-to-r from-green-500 via-emerald-500 to-teal-500 text-white text-xl md:text-2xl font-black px-10 py-4 rounded-3xl inline-flex items-center gap-3 animate-pulse-gentle"
+                >
+                    <span>🚀 BẮT ĐẦU</span>
+                </button>
+
+                <div class="mt-5 flex justify-center gap-4 text-xs md:text-sm font-bold text-slate-500">
+                    <span>🍎 Vòng 1: Vần Tiếng Việt</span>
+                    <span>•</span>
+                    <span>🏡 Vòng 2: Ghép Câu</span>
+                    <span>•</span>
+                    <span>🌻 Vòng 3: Toán Phép Trừ</span>
+                </div>
+            </section>
+
+            <!-- ================= MÀN HÌNH 2: VÒNG CHƠI ================= -->
+            <section id="screen-game" class="hidden">
+                <!-- Bảng nhân vật Cô Tiên Tri Thức hướng dẫn câu hỏi -->
+                <div class="card-3d p-4 md:p-5 mb-4 flex flex-col sm:flex-row items-center gap-3 md:gap-4 bg-gradient-to-r from-white via-sky-50 to-pink-50">
+                    <div class="w-16 h-16 md:w-20 md:h-20 rounded-3xl bg-gradient-to-br from-pink-400 to-purple-500 flex items-center justify-center text-4xl md:text-5xl shadow-md shrink-0 animate-float">
+                        🧚‍♀️
+                    </div>
+                    <div class="flex-1 text-center sm:text-left">
+                        <div class="flex flex-wrap items-center justify-center sm:justify-start gap-2 mb-1">
+                            <span id="badge-part-type" class="bg-pink-100 text-pink-700 text-xs font-black px-3 py-0.5 rounded-full border border-pink-300">
+                                Dạng bài 1
+                            </span>
+                            <button onclick="repeatCurrentPrompt()" class="bg-sky-100 hover:bg-sky-200 text-sky-700 text-xs font-extrabold px-3 py-1 rounded-full inline-flex items-center gap-1 transition">
+                                <span>🔊 Nghe lại yêu cầu</span>
+                            </button>
+                        </div>
+                        <h2 id="question-instruction" class="text-lg md:text-xl font-black text-slate-800 leading-snug">
+                            Con hãy chạm vào một quả táo để hái, sau đó chọn chiếc giỏ có vần tương ứng nhé!
+                        </h2>
+                    </div>
+                </div>
+
+                <!-- KHUNG TƯƠNG TÁC CHÍNH CỦA TỪNG DẠNG BÀI -->
+                <div id="game-stage" class="card-3d p-4 md:p-6 min-h-[380px] flex flex-col justify-between">
+                    <!-- Nội dung động được render bằng JavaScript -->
+                </div>
+            </section>
+
+            <!-- ================= MÀN HÌNH 3: KẾT THÚC ================= -->
+            <section id="screen-end" class="hidden card-3d p-6 md:p-10 text-center max-w-3xl mx-auto relative overflow-hidden bg-gradient-to-b from-white via-amber-50/70 to-green-50/80">
+                <div class="text-4xl md:text-5xl mb-2">🌈 🎆 🌺 🦋 🎆 🌈</div>
+                <h1 class="text-3xl md:text-5xl font-black text-transparent bg-clip-text bg-gradient-to-r from-rose-500 via-pink-600 to-amber-500 mb-1">
+                    CHÚC MỪNG CON!
+                </h1>
+                <p class="text-base md:text-lg font-extrabold text-slate-600 mb-4">
+                    Con đã hoàn thành xuất sắc hành trình khám phá: <span class="text-emerald-600 font-black">KHU VƯỜN TRI THỨC</span>
+                </p>
+
+                <!-- Bảng thành tích học sinh -->
+                <div class="bg-white rounded-3xl p-5 border-4 border-amber-300 shadow-md mb-5 text-left">
+                    <div class="flex flex-wrap items-center justify-between gap-2 pb-3 mb-3 border-b-2 border-dashed border-slate-200">
+                        <div class="flex items-center gap-2.5">
+                            <span class="text-3xl">🏅</span>
+                            <div>
+                                <div class="text-xs font-bold text-slate-400 uppercase">Tên học sinh</div>
+                                <div id="end-student-name" class="text-xl md:text-2xl font-black text-slate-800">Nguyễn Minh An</div>
+                            </div>
+                        </div>
+                        <div class="bg-amber-400 text-slate-900 px-4 py-2 rounded-2xl font-black text-xl md:text-2xl shadow-sm">
+                            ⭐ <span id="end-total-score">0</span> ĐIỂM
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-4 text-center">
+                        <div class="bg-sky-50 rounded-2xl p-3 border-2 border-sky-200">
+                            <div class="text-xs font-bold text-sky-600">Tổng số câu hoàn thành</div>
+                            <div id="end-total-questions" class="text-2xl font-black text-sky-800">20 / 20</div>
+                        </div>
+                        <div class="bg-emerald-50 rounded-2xl p-3 border-2 border-emerald-200">
+                            <div class="text-xs font-bold text-emerald-600">Số câu trả lời đúng</div>
+                            <div id="end-correct-count" class="text-2xl font-black text-emerald-700">20</div>
+                        </div>
+                        <div class="bg-pink-50 rounded-2xl p-3 border-2 border-pink-200">
+                            <div class="text-xs font-bold text-pink-600">Danh hiệu đạt được</div>
+                            <div class="text-lg font-black text-pink-700">🌟 Trạng Nguyên Nhí</div>
+                        </div>
+                    </div>
+
+                    <!-- Thành tích từng vòng -->
+                    <div class="space-y-2 text-sm md:text-base font-bold">
+                        <div class="flex items-center justify-between bg-red-50 px-4 py-2 rounded-xl border border-red-200">
+                            <span>🍎 Vòng 1: Bé Vui Học Tiếng Việt</span>
+                            <span id="end-r1-score" class="font-black text-red-600">80 điểm</span>
+                        </div>
+                        <div class="flex items-center justify-between bg-pink-50 px-4 py-2 rounded-xl border border-pink-200">
+                            <span>🏡 Vòng 2: Bé Tài Giỏi Tiếng Việt</span>
+                            <span id="end-r2-score" class="font-black text-pink-600">50 điểm</span>
+                        </div>
+                        <div class="flex items-center justify-between bg-amber-50 px-4 py-2 rounded-xl border border-amber-200">
+                            <span>🌻 Vòng 3: Bé Thông Minh Toán Học</span>
+                            <span id="end-r3-score" class="font-black text-amber-600">70 điểm</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Lời chúc nổi bật của Cô Mai Ly -->
+                <div class="bg-gradient-to-r from-pink-500 via-rose-500 to-orange-400 text-white rounded-3xl p-5 md:p-6 shadow-lg mb-6 relative">
+                    <div class="text-lg md:text-xl font-black tracking-wide mb-2 uppercase drop-shadow">
+                        💐 CÔ MAI LY CHÚC MỪNG CON ĐÃ HOÀN THÀNH BÀI TẬP! 💐
+                    </div>
+                    <p class="text-base md:text-lg font-bold leading-relaxed">
+                        "Con đã rất cố gắng và hoàn thành ba vòng thử thách. Cô khen con! Hãy tiếp tục chăm chỉ học tập và khám phá thật nhiều điều bổ ích nhé!"
+                    </p>
+                </div>
+
+                <!-- Nút Chơi Lại & Kết Thúc -->
+                <div class="flex flex-wrap items-center justify-center gap-4">
+                    <button onclick="resetAndPlayAgain()" class="btn-3d bg-gradient-to-r from-emerald-500 to-green-600 text-white text-lg md:text-xl font-black px-8 py-4 rounded-3xl inline-flex items-center gap-2">
+                        <span>🔄 CHƠI LẠI</span>
+                    </button>
+                    <button onclick="finishAndGoodbye()" class="btn-3d bg-gradient-to-r from-sky-500 to-blue-600 text-white text-lg md:text-xl font-black px-8 py-4 rounded-3xl inline-flex items-center gap-2">
+                        <span>👋 KẾT THÚC</span>
+                    </button>
+                </div>
+            </section>
+
+        </div>
+    </main>
+
+    <!-- MODAL THÔNG BÁO PHẢN HỒI ĐÚNG / SAI / CHUYỂN VÒNG / HƯỚNG DẪN -->
+    <div id="feedback-modal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4">
+        <div id="feedback-card" class="card-3d max-w-md w-full p-6 text-center transform transition-all scale-100">
+            <div id="feedback-emoji" class="text-6xl mb-3 animate-bounce">🎉</div>
+            <h3 id="feedback-title" class="text-2xl md:text-3xl font-black text-emerald-600 mb-2">
+                Chính xác! Con giỏi lắm!
+            </h3>
+            <p id="feedback-message" class="text-base md:text-lg font-bold text-slate-700 mb-5 leading-relaxed">
+                Con đã tìm đúng vần rồi!
+            </p>
+            <button id="feedback-btn" onclick="closeFeedbackModal()" class="btn-3d bg-gradient-to-r from-emerald-500 to-green-600 text-white text-lg font-black px-8 py-3 rounded-2xl w-full">
+                TIẾP TỤC ➡️
+            </button>
+        </div>
+    </div>
+
+    <script>
+        /* =========================================================================
+           1. HỆ THỐNG ÂM THANH & GIỌNG ĐỌC TIẾNG VIỆT TỰ NHIÊN (WEB SPEECH + TONE.JS)
+           ========================================================================= */
+        let soundEnabled = true;
+        let vietnameseVoice = null;
+
+        // Tìm giọng nữ tiếng Việt chuẩn nhất trên thiết bị
+        function loadVietnameseVoice() {
+            if (!('speechSynthesis' in window)) return;
+            const voices = window.speechSynthesis.getVoices();
+            // Ưu tiên giọng Google Tiếng Việt / Microsoft HoaiMy / Linh
+            vietnameseVoice =
+                voices.find(v => v.lang.includes('vi') && (v.name.includes('Google') || v.name.includes('HoaiMy') || v.name.includes('Linh'))) ||
+                voices.find(v => v.lang.includes('vi')) ||
+                null;
+        }
+        if ('speechSynthesis' in window) {
+            loadVietnameseVoice();
+            window.speechSynthesis.onvoiceschanged = loadVietnameseVoice;
+        }
+
+        // Bảng phiên âm hỗ trợ đọc rõ các vần đơn lẻ để tránh giọng đọc máy phát âm sai
+        const RHYME_PRONUNCIATION_MAP = {
+            'op': 'vần op',
+            'ôp': 'vần ôp',
+            'ơp': 'vần ơp',
+            'ap': 'vần ap',
+            'ăp': 'vần ăp',
+            'âp': 'vần âp',
+            'ut': 'vần ut',
+            'ưt': 'vần ưt',
+            'et': 'vần et',
+            'êt': 'vần êt',
+            'it': 'vần it',
+            'at': 'vần at',
+            'up': 'vần up'
+        };
+
+        // Hàm đọc văn bản tiếng Việt rõ ràng, tốc độ phù hợp lớp 1
+        function speakVietnamese(text, rate = 0.92) {
+            if (!soundEnabled || !('speechSynthesis' in window)) return;
+            try {
+                window.speechSynthesis.cancel();
+                const cleanText = text.replace(/□|\.\.\./g, ' mấy ');
+                const utterance = new SpeechSynthesisUtterance(cleanText);
+                utterance.lang = 'vi-VN';
+                if (vietnameseVoice) {
+                    utterance.voice = vietnameseVoice;
+                }
+                utterance.rate = rate; // Tốc độ vừa phải, rõ ràng cho bé lớp 1
+                utterance.pitch = 1.12; // Giọng nữ ấm áp, tươi vui
+                window.speechSynthesis.speak(utterance);
+            } catch (e) {
+                // Bỏ qua nếu trình duyệt chặn autoplay trước tương tác
+            }
+        }
+
+        // Hiệu ứng âm thanh vui nhộn bằng Tone.js
+        async function playSoundEffect(type) {
+            if (!soundEnabled || typeof Tone === 'undefined') return;
+            try {
+                await Tone.start();
+                const synth = new Tone.PolySynth(Tone.Synth).toDestination();
+                const now = Tone.now();
+                if (type === 'correct') {
+                    // Hợp âm vui tươi + tiếng chuông lấp lánh
+                    synth.triggerAttackRelease(['C5', 'E5', 'G5'], '8n', now);
+                    synth.triggerAttackRelease(['C6'], '4n', now + 0.15);
+                } else if (type === 'wrong') {
+                    // Âm thanh nhẹ nhàng khích lệ thử lại
+                    synth.triggerAttackRelease(['E4'], '8n', now);
+                    synth.triggerAttackRelease(['D4'], '4n', now + 0.15);
+                } else if (type === 'pop') {
+                    synth.triggerAttackRelease(['G5'], '16n', now);
+                } else if (type === 'victory') {
+                    synth.triggerAttackRelease(['C5', 'E5', 'G5', 'C6'], '4n', now);
+                    synth.triggerAttackRelease(['D5', 'F5', 'A5', 'D6'], '4n', now + 0.25);
+                    synth.triggerAttackRelease(['E5', 'G5', 'B5', 'E6'], '2n', now + 0.5);
+                }
+            } catch (e) {}
+        }
+
+        function toggleSound() {
+            soundEnabled = !soundEnabled;
+            const btn = document.getElementById('btn-sound-toggle');
+            btn.textContent = soundEnabled ? '🔊' : '🔇';
+            if (!soundEnabled && 'speechSynthesis' in window) {
+                window.speechSynthesis.cancel();
+            }
+        }
+
+        /* =========================================================================
+           2. DỮ LIỆU KIẾN THỨC BÁM SÁT 100% HÌNH ẢNH TÀI LIỆU ĐÍNH KÈM
+           ========================================================================= */
+
+        // VÒNG 1 - DẠNG 1: Hái táo – Tìm giỏ chứa vần (Tất cả từ/tiếng từ tài liệu ảnh 2 & 3)
+        const R1_APPLE_POOL = [
+            { word: 'hộp', rhyme: 'ôp', hint: 'Tiếng "hộp" có âm đầu h và vần ôp.' },
+            { word: 'cọp', rhyme: 'op', hint: 'Tiếng "cọp" có âm đầu c và vần op.' },
+            { word: 'họp', rhyme: 'op', hint: 'Tiếng "họp" có âm đầu h và vần op.' },
+            { word: 'góp', rhyme: 'op', hint: 'Tiếng "góp" có âm đầu g và vần op.' },
+            { word: 'chớp', rhyme: 'ơp', hint: 'Tiếng "chớp" có âm đầu ch và vần ơp.' },
+            { word: 'lớp', rhyme: 'ơp', hint: 'Tiếng "lớp" có âm đầu l và vần ơp.' },
+            { word: 'đốp', rhyme: 'ôp', hint: 'Tiếng "đốp" có âm đầu đ và vần ôp.' },
+            { word: 'rợp', rhyme: 'ơp', hint: 'Tiếng "rợp" có âm đầu r và vần ơp.' },
+            { word: 'cộp', rhyme: 'ôp', hint: 'Tiếng "cộp" có âm đầu c và vần ôp.' },
+            { word: 'bộp', rhyme: 'ôp', hint: 'Tiếng "bộp" có âm đầu b và vần ôp.' },
+            { word: 'con cọp', rhyme: 'op', hint: 'Trong từ "con cọp", tiếng "cọp" chứa vần op.' },
+            { word: 'hộp sữa', rhyme: 'ôp', hint: 'Trong từ "hộp sữa", tiếng "hộp" chứa vần ôp.' },
+            { word: 'tia chớp', rhyme: 'ơp', hint: 'Trong từ "tia chớp", tiếng "chớp" chứa vần ơp.' },
+            { word: 'lớp học', rhyme: 'ơp', hint: 'Trong từ "lớp học", tiếng "lớp" chứa vần ơp.' },
+            { word: 'áp má', rhyme: 'ap', hint: 'Trong từ "áp má", tiếng "áp" chứa vần ap.' },
+            { word: 'tết tóc', rhyme: 'êt', hint: 'Trong từ "tết tóc", tiếng "tết" chứa vần êt.' },
+            { word: 'ít ỏi', rhyme: 'it', hint: 'Trong từ "ít ỏi", tiếng "ít" chứa vần it.' },
+            { word: 'lắp đặt', rhyme: 'ăp', hint: 'Trong từ "lắp đặt", tiếng "lắp" chứa vần ăp.' },
+            { word: 'tấp nập', rhyme: 'âp', hint: 'Trong từ "tấp nập", tiếng "tấp" và "nập" đều chứa vần âp.' },
+            { word: 'em út', rhyme: 'ut', hint: 'Trong từ "em út", tiếng "út" chứa vần ut.' },
+            { word: 'đất sét', rhyme: 'et', hint: 'Trong từ "đất sét", tiếng "sét" chứa vần et.' },
+            { word: 'rạp hát', rhyme: 'at', hint: 'Trong từ "rạp hát", tiếng "hát" chứa vần at.' }
+        ];
+
+        // VÒNG 1 - DẠNG 2: Lắng nghe – Điền vần còn thiếu (Từ tài liệu ảnh 2 & 3)
+        const R1_LISTEN_QUESTIONS = [
+            {
+                fullWord: 'hộp sữa',
+                displayTemplate: 'h...p sữa',
+                correctRhyme: 'ôp',
+                options: ['op', 'ôp', 'ơp', 'ap'],
+                hint: 'Con lắng nghe kỹ tiếng "hộp" nhé: hờ - ôp - hôp - nặng - hộp!'
+            },
+            {
+                fullWord: 'con cọp',
+                displayTemplate: 'con c...p',
+                correctRhyme: 'op',
+                options: ['op', 'ôp', 'ăp', 'ut'],
+                hint: 'Con lắng nghe tiếng "cọp" nhé: cờ - op - cop - nặng - cọp!'
+            },
+            {
+                fullWord: 'lớp học',
+                displayTemplate: 'l...p học',
+                correctRhyme: 'ơp',
+                options: ['op', 'ôp', 'ơp', 'âp'],
+                hint: 'Con lắng nghe tiếng "lớp" nhé: lờ - ơp - lơp - sắc - lớp!'
+            },
+            {
+                fullWord: 'tia chớp',
+                displayTemplate: 'tia ch...p',
+                correctRhyme: 'ơp',
+                options: ['ơp', 'et', 'êt', 'it'],
+                hint: 'Con lắng nghe tiếng "chớp" nhé: chờ - ơp - chơp - sắc - chớp!'
+            },
+            {
+                fullWord: 'tấp nập',
+                displayTemplate: 't...p nập',
+                correctRhyme: 'âp',
+                options: ['ap', 'ăp', 'âp', 'op'],
+                hint: 'Con lắng nghe tiếng "tấp" nhé: tờ - âp - tâp - sắc - tấp!'
+            },
+            {
+                fullWord: 'đất sét',
+                displayTemplate: 'đất s...t',
+                correctRhyme: 'et',
+                options: ['et', 'êt', 'it', 'at'],
+                hint: 'Con lắng nghe tiếng "sét" nhé: sờ - et - set - sắc - sét!'
+            }
+        ];
+
+        // VÒNG 2 - DẠNG 1: Sắp xếp từ thành câu hoàn chỉnh (Đúng 4 câu trong đoạn văn tài liệu ảnh 3)
+        const R2_SENTENCE_QUESTIONS = [
+            {
+                words: ['Hôm nay,', 'lớp em', 'họp', 'ở sân.'],
+                fullSentence: 'Hôm nay, lớp em họp ở sân.',
+                hint: 'Câu bắt đầu bằng "Hôm nay," và kết thúc bằng "ở sân."'
+            },
+            {
+                words: ['Cô', 'mở', 'hộp bút', 'ra.'],
+                fullSentence: 'Cô mở hộp bút ra.',
+                hint: 'Ai mở hộp bút ra nhỉ? Bắt đầu bằng từ "Cô".'
+            },
+            {
+                words: ['Bé nào', 'cũng', 'góp', 'bút chì.'],
+                fullSentence: 'Bé nào cũng góp bút chì.',
+                hint: 'Bắt đầu bằng "Bé nào" và kết thúc bằng "bút chì."'
+            },
+            {
+                words: ['Hộp bút', 'rất', 'to.'],
+                fullSentence: 'Hộp bút rất to.',
+                hint: 'Hộp bút như thế nào? Bắt đầu bằng "Hộp bút".'
+            }
+        ];
+
+        // VÒNG 2 - DẠNG 2: Nối hai nhóm từ để tạo thành câu hoàn chỉnh (Đúng bài 3 ảnh 3)
+        const R2_MATCH_PAIRS = [
+            { id: 'm1', left: 'Cô mở', right: 'hộp bút ra.', full: 'Cô mở hộp bút ra.' },
+            { id: 'm2', left: 'Bé Lan', right: 'góp bút chì.', full: 'Bé Lan góp bút chì.' },
+            { id: 'm3', left: 'Lớp em', right: 'họp ở sân.', full: 'Lớp em họp ở sân.' },
+            { id: 'm4', left: 'Hộp bút', right: 'rất to.', full: 'Hộp bút rất to.' }
+        ];
+
+        // VÒNG 3 - DẠNG 1: Điền số còn thiếu (Đúng bài tập Toán trang 76-77 và ảnh 3)
+        const R3_FILL_QUESTIONS = [
+            {
+                type: 'single',
+                label: 'Tính nhẩm phép trừ:',
+                parts: ['10', '-', '3', '=', '?'],
+                answer: 7,
+                hint: '10 bớt đi 3 còn lại mấy con nhỉ? Đếm lùi từ 10 nhé: 9, 8, 7!'
+            },
+            {
+                type: 'single',
+                label: 'Tính nhẩm phép trừ:',
+                parts: ['9', '-', '9', '=', '?'],
+                answer: 0,
+                hint: 'Một số trừ đi chính nó thì bằng mấy con nhỉ?'
+            },
+            {
+                type: 'single',
+                label: 'Tính nhẩm phép trừ:',
+                parts: ['7', '-', '6', '=', '?'],
+                answer: 1,
+                hint: 'Có 7 cái kẹo, ăn hết 6 cái kẹo thì còn lại mấy cái?'
+            },
+            {
+                type: 'single',
+                label: 'Tính nhẩm phép trừ:',
+                parts: ['6', '-', '0', '=', '?'],
+                answer: 6,
+                hint: 'Một số trừ đi 0 thì bằng chính số đó nhé!'
+            },
+            {
+                type: 'single',
+                label: 'Tính nhẩm phép trừ:',
+                parts: ['8', '-', '4', '=', '?'],
+                answer: 4,
+                hint: '8 gồm 4 và 4. Vậy 8 trừ 4 bằng mấy?'
+            },
+            {
+                type: 'single',
+                label: 'Tính nhẩm phép trừ:',
+                parts: ['5', '-', '2', '=', '?'],
+                answer: 3,
+                hint: 'Xòe 5 ngón tay, gập xuống 2 ngón tay, còn lại mấy ngón?'
+            },
+            {
+                type: 'chain',
+                label: 'Điền số thích hợp vào bông hoa:',
+                chainDisplay: '10 ➔ (- 2) ➔ 🌸 ➔ (- 4) ➔ ?',
+                step1Text: '10 - 2 = 8',
+                parts: ['8', '-', '4', '=', '?'],
+                answer: 4,
+                hint: '10 trừ 2 bằng 8. Sau đó lấy 8 trừ tiếp 4 bằng mấy?'
+            },
+            {
+                type: 'chain',
+                label: 'Điền số thích hợp vào bông hoa:',
+                chainDisplay: '9 ➔ (- 0) ➔ 🌸 ➔ (- 1) ➔ ?',
+                step1Text: '9 - 0 = 9',
+                parts: ['9', '-', '1', '=', '?'],
+                answer: 8,
+                hint: '9 trừ 0 vẫn bằng 9. Sau đó lấy 9 trừ đi 1 bằng mấy?'
+            }
+        ];
+
+        // VÒNG 3 - DẠNG 2: Quan sát tranh – Viết phép tính (Đúng 100% số lượng trong 5 tranh ảnh 3)
+        const R3_PICTURE_QUESTIONS = [
+            {
+                title: 'Quan sát tranh chim và viết phép tính thích hợp:',
+                sceneType: 'birds',
+                description: 'Trên cành có tất cả 6 con chim, có 2 con chim bay đi. Hỏi trên cành còn lại mấy con chim?',
+                eq: [6, 2, 4],
+                hint: 'Lúc đầu có tất cả 6 con chim (4 con trên cành + 2 con bay đi). Bay đi 2 con, còn lại 4 con: 6 - 2 = 4.'
+            },
+            {
+                title: 'Quan sát tranh quả dâu tây và viết phép tính:',
+                sceneType: 'fruits',
+                description: 'Trên đĩa có 5 quả dâu, Nam lấy đi 3 quả dâu trên đĩa nhỏ. Hỏi còn lại mấy quả?',
+                eq: [5, 3, 2],
+                hint: 'Đếm số quả trên đĩa lớn là 5 quả, Nam lấy đi 3 quả, còn lại 2 quả: 5 - 3 = 2.'
+            },
+            {
+                title: 'Quan sát tranh các ngôi sao và viết phép tính:',
+                sceneType: 'stars',
+                description: 'Trong khay có tất cả 6 ngôi sao, lấy đi 1 ngôi sao. Hỏi trong khay còn lại mấy ngôi sao?',
+                eq: [6, 1, 5],
+                hint: 'Có tất cả 6 ngôi sao vàng, lấy đi 1 ngôi sao thì còn lại 5 ngôi sao: 6 - 1 = 5.'
+            },
+            {
+                title: 'Quan sát tranh các ô tô và viết phép tính:',
+                sceneType: 'cars',
+                description: 'Có 5 chiếc ô tô, có 2 chiếc ô tô rời đi. Hỏi còn lại mấy chiếc ô tô?',
+                eq: [5, 2, 3],
+                hint: 'Tổng cộng có 5 ô tô (3 ô tô đang đỗ + 2 ô tô chạy đi). Phép tính là: 5 - 2 = 3.'
+            },
+            {
+                title: 'Quan sát tranh hai bạn nhỏ và những quả táo:',
+                sceneType: 'apples',
+                description: 'Có tất cả 8 quả táo, hai bạn đã ăn hết 4 quả táo. Hỏi còn lại mấy quả táo nguyên?',
+                eq: [8, 4, 4],
+                hint: 'Trên đĩa có 4 quả táo nguyên và hai bạn đã ăn hết 4 quả táo. Tất cả có 8 quả táo, ăn 4 quả còn 4 quả: 8 - 4 = 4.'
+            }
+        ];
+
+        /* =========================================================================
+           3. TRẠNG THÁI TRÒ CHƠI (GAME STATE)
+           ========================================================================= */
+        const gameState = {
+            studentName: '',
+            currentRound: 1, // 1, 2, 3
+            score: 0,
+            roundScores: { 1: 0, 2: 0, 3: 0 },
+            totalCompleted: 0,
+            totalCorrectFirstTry: 0,
+            hasWrongOnCurrentStep: false,
+            currentInstructionText: '',
+            pendingNextAction: null,
+
+            // Trạng thái riêng Vòng 1
+            r1Stage: 1, // 1: Hái táo, 2: Nghe điền vần
+            r1Apples: [],
+            r1SelectedAppleIdx: null,
+            r1HarvestedCount: 0,
+            r1ListenQueue: [],
+            r1ListenIdx: 0,
+
+            // Trạng thái riêng Vòng 2
+            r2Stage: 1, // 1: Sắp xếp câu, 2: Nối 2 cột
+            r2SentenceIdx: 0,
+            r2AvailableWords: [],
+            r2ChosenWords: [],
+            r2SelectedLeftId: null,
+            r2MatchedIds: [],
+            r2RightShuffled: [],
+
+            // Trạng thái riêng Vòng 3
+            r3Stage: 1, // 1: Điền số, 2: Quan sát tranh viết phép tính
+            r3FillIdx: 0,
+            r3PicIdx: 0,
+            r3PicInputs: [null, null, null],
+            r3ActiveSlot: 0
+        };
+
+        // Hàm xáo trộn mảng (Fisher-Yates) để đáp án không bao giờ cố định một chỗ
+        function shuffleArray(arr) {
+            const copy = [...arr];
+            for (let i = copy.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [copy[i], copy[j]] = [copy[j], copy[i]];
+            }
+            return copy;
+        }
+
+        /* =========================================================================
+           4. ĐIỀU HƯỚNG MÀN HÌNH & CẬP NHẬT HUD
+           ========================================================================= */
+        function startGame() {
+            const input = document.getElementById('input-student-name');
+            const errorMsg = document.getElementById('name-error-msg');
+            const nameVal = input.value.trim();
+
+            if (!nameVal) {
+                errorMsg.classList.remove('hidden');
+                input.classList.add('animate-shake', 'border-red-400');
+                setTimeout(() => input.classList.remove('animate-shake'), 500);
+                speakVietnamese('Con ơi, hãy nhập họ và tên của mình trước khi bắt đầu nhé!');
+                return;
+            }
+
+            errorMsg.classList.add('hidden');
+            gameState.studentName = nameVal;
+
+            // Lưu tên và cập nhật HUD
+            document.getElementById('hud-student-name').textContent = gameState.studentName;
+            document.getElementById('screen-start').classList.add('hidden');
+            document.getElementById('top-hud').classList.remove('hidden');
+            document.getElementById('screen-game').classList.remove('hidden');
+
+            // Lời chào mừng tiếng Việt tự nhiên đúng theo yêu cầu
+            const welcomeSpeech = `Chào mừng con ${gameState.studentName} đến với Khu vườn tri thức! Hôm nay, chúng mình sẽ cùng vượt qua ba vòng thử thách nhé! Chúc con thật tự tin và hoàn thành xuất sắc!`;
+            speakVietnamese(welcomeSpeech, 0.94);
+
+            initRound1();
+        }
+
+        function updateHUD(roundTitle, currentStep, totalSteps) {
+            document.getElementById('hud-score').textContent = gameState.score;
+            document.getElementById('hud-round-title').textContent = roundTitle;
+            const pct = Math.min(100, Math.round((currentStep / totalSteps) * 100));
+            document.getElementById('hud-progress-bar').style.width = `${pct}%`;
+            document.getElementById('hud-progress-text').textContent = `${currentStep}/${totalSteps}`;
+        }
+
+        function bloomFlower(roundNum) {
+            const icon = document.getElementById(`flower-icon-${roundNum}`);
+            if (icon) {
+                icon.classList.remove('grayscale', 'opacity-50');
+                icon.classList.add('scale-125', 'drop-shadow-md');
+            }
+        }
+
+        function setInstruction(badgeText, instructionText, autoSpeak = false) {
+            document.getElementById('badge-part-type').textContent = badgeText;
+            document.getElementById('question-instruction').textContent = instructionText;
+            gameState.currentInstructionText = instructionText;
+            if (autoSpeak) {
+                speakVietnamese(instructionText);
+            }
+        }
+
+        function repeatCurrentPrompt() {
+            speakVietnamese(gameState.currentInstructionText);
+        }
+
+        /* =========================================================================
+           5. PHẢN HỒI ĐÚNG / SAI & HIỆU ỨNG PHÁO HOA
+           ========================================================================= */
+        function handleCorrectAnswer(customPraise, nextCallback) {
+            playSoundEffect('correct');
+
+            // Cộng 10 điểm
+            gameState.score += 10;
+            gameState.roundScores[gameState.currentRound] += 10;
+            gameState.totalCompleted += 1;
+            if (!gameState.hasWrongOnCurrentStep) {
+                gameState.totalCorrectFirstTry += 1;
+            }
+            gameState.hasWrongOnCurrentStep = false;
+            document.getElementById('hud-score').textContent = gameState.score;
+
+            // Bắn pháo hoa nhỏ chúc mừng
+            if (typeof confetti === 'function') {
+                confetti({
+                    particleCount: 55,
+                    spread: 65,
+                    origin: { y: 0.65 }
+                });
+            }
+
+            const title = `Chính xác! Con giỏi lắm!`;
+            const fullMsg = customPraise
+                ? `${gameState.studentName} ơi, ${customPraise}`
+                : `${gameState.studentName} trả lời xuất sắc quá! Con được cộng thêm 10 điểm!`;
+
+            speakVietnamese(`${title} ${fullMsg}`);
+
+            showFeedbackModal({
+                isCorrect: true,
+                emoji: '🌟🎉',
+                title: title,
+                message: fullMsg,
+                btnText: 'TIẾP TỤC ➡️',
+                onClose: nextCallback
+            });
+        }
+
+        function handleWrongAnswer(hintText) {
+            playSoundEffect('wrong');
+            gameState.hasWrongOnCurrentStep = true;
+
+            const title = 'Chưa chính xác rồi! Con hãy thử lại nhé!';
+            const msg = hintText || 'Con hãy suy nghĩ kỹ thêm một chút nữa nhé, cô tin con sẽ làm được!';
+
+            speakVietnamese(`${title} ${msg}`);
+
+            showFeedbackModal({
+                isCorrect: false,
+                emoji: '🐰💡',
+                title: title,
+                message: msg,
+                btnText: 'CON THỬ LẠI NHÉ 💪',
+                onClose: null
+            });
+        }
+
+        function showFeedbackModal({ isCorrect, emoji, title, message, btnText, onClose }) {
+            const modal = document.getElementById('feedback-modal');
+            const titleEl = document.getElementById('feedback-title');
+            const msgEl = document.getElementById('feedback-message');
+            const emojiEl = document.getElementById('feedback-emoji');
+            const btnEl = document.getElementById('feedback-btn');
+
+            emojiEl.textContent = emoji;
+            titleEl.textContent = title;
+            titleEl.className = isCorrect
+                ? 'text-2xl md:text-3xl font-black text-emerald-600 mb-2'
+                : 'text-2xl md:text-3xl font-black text-amber-600 mb-2';
+            msgEl.textContent = message;
+            btnEl.textContent = btnText;
+            btnEl.className = isCorrect
+                ? 'btn-3d bg-gradient-to-r from-emerald-500 to-green-600 text-white text-lg font-black px-8 py-3 rounded-2xl w-full'
+                : 'btn-3d bg-gradient-to-r from-amber-400 to-orange-500 text-white text-lg font-black px-8 py-3 rounded-2xl w-full';
+
+            gameState.pendingNextAction = onClose;
+            modal.classList.remove('hidden');
+        }
+
+        function closeFeedbackModal() {
+            document.getElementById('feedback-modal').classList.add('hidden');
+            if (typeof gameState.pendingNextAction === 'function') {
+                const fn = gameState.pendingNextAction;
+                gameState.pendingNextAction = null;
+                fn();
+            }
+        }
+
+        function showRoundHelp() {
+            let helpMsg = '';
+            if (gameState.currentRound === 1) {
+                helpMsg = 'Ở Vòng 1: Phần 1 con chạm vào quả táo để hái, sau đó chọn chiếc giỏ ghi đúng vần có trong từ đó. Phần 2 con bấm loa để nghe từ rồi chọn vần còn thiếu nhé!';
+            } else if (gameState.currentRound === 2) {
+                helpMsg = 'Ở Vòng 2: Phần 1 con chạm vào các thẻ từ bên dưới để xếp thành câu hoàn chỉnh rồi bấm Kiểm tra. Phần 2 con chạm một cụm từ bên trái rồi chạm cụm từ nối tiếp bên phải nhé!';
+            } else {
+                helpMsg = 'Ở Vòng 3: Phần 1 con tính nhẩm phép trừ rồi chọn số đúng. Phần 2 con đếm số lượng trong tranh và điền phép tính trừ thích hợp nhé!';
+            }
+            speakVietnamese(helpMsg);
+            showFeedbackModal({
+                isCorrect: true,
+                emoji: '🧚‍♀️📖',
+                title: `Hướng Dẫn Vòng ${gameState.currentRound}`,
+                message: helpMsg,
+                btnText: 'CON HIỂU RỒI 👍',
+                onClose: null
+            });
+        }
+
+        /* =========================================================================
+           6. VÒNG 1: BÉ VUI HỌC TIẾNG VIỆT (HÁI TÁO & LẮNG NGHE ĐIỀN VẦN)
+           ========================================================================= */
+        function initRound1() {
+            gameState.currentRound = 1;
+            gameState.r1Stage = 1;
+            gameState.r1HarvestedCount = 0;
+            gameState.r1SelectedAppleIdx = null;
+            gameState.hasWrongOnCurrentStep = false;
+
+            // Chọn ngẫu nhiên 9 quả táo đa dạng vần từ tài liệu (9 câu hái táo + 6 câu nghe = 15 câu = 150 điểm)
+            gameState.r1Apples = shuffleArray(R1_APPLE_POOL).slice(0, 9).map((item, idx) => ({
+                ...item,
+                id: idx,
+                harvested: false
+            }));
+
+            renderR1AppleStage(true);
+        }
+
+        function renderR1AppleStage(shouldSpeak = false) {
+            const totalR1 = 15; // 9 quả táo + 6 câu nghe = 150 điểm
+            const currentR1 = gameState.r1HarvestedCount;
+            updateHUD('Vòng 1: Bé Vui Học Tiếng Việt', currentR1, totalR1);
+
+            setInstruction(
+                'Vòng 1 • Dạng 1: Hái Táo Tìm Giỏ Chứa Vần',
+                'Con hãy chạm vào một quả táo đỏ trên cây để hái, sau đó chọn chiếc giỏ có chứa vần của tiếng đó nhé!',
+                shouldSpeak
+            );
+
+            // Lấy danh sách các vần cần hiển thị ở giỏ (bao gồm toàn bộ vần của 9 quả táo + vần trong bài)
+            const neededRhymes = Array.from(new Set(gameState.r1Apples.map(a => a.rhyme)));
+            const extraRhymes = ['op', 'ôp', 'ơp', 'ap', 'ăp', 'âp', 'ut', 'et', 'êt', 'it', 'at'];
+            for (const r of extraRhymes) {
+                if (neededRhymes.length < 6 && !neededRhymes.includes(r)) {
+                    neededRhymes.push(r);
+                }
+            }
+            const basketRhymes = shuffleArray(neededRhymes);
+
+            const stage = document.getElementById('game-stage');
+            const selectedApple = gameState.r1SelectedAppleIdx !== null ? gameState.r1Apples[gameState.r1SelectedAppleIdx] : null;
+
+            stage.innerHTML = `
+                <!-- Khu vực cây táo 3D -->
+                <div class="relative bg-gradient-to-b from-sky-100 to-green-100 rounded-3xl p-4 md:p-6 border-4 border-green-300 mb-5">
+                    <div class="flex items-center justify-between mb-3">
+                        <span class="bg-white/90 text-emerald-700 font-extrabold text-xs md:text-sm px-3 py-1 rounded-full shadow-sm">
+                            🌳 Cây Táo Tri Thức (Đã hái: ${gameState.r1HarvestedCount}/9 quả)
+                        </span>
+                        ${selectedApple ? `
+                            <div class="bg-yellow-300 text-slate-900 font-black text-sm md:text-base px-4 py-1.5 rounded-full shadow animate-bounce">
+                                🍎 Đang chọn: "${selectedApple.word}" ➔ Chọn giỏ vần nào?
+                            </div>
+                        ` : `
+                            <span class="text-xs md:text-sm font-bold text-slate-600">👆 Chạm vào 1 quả táo nhé!</span>
+                        `}
+                    </div>
+
+                    <!-- Tán cây xanh chứa 9 quả táo -->
+                    <div class="bg-gradient-to-br from-green-500 via-emerald-500 to-green-600 rounded-[40px] p-5 md:p-7 shadow-inner border-4 border-green-700/30 grid grid-cols-3 gap-3 md:gap-5 justify-items-center">
+                        ${gameState.r1Apples.map((apple, idx) => {
+                            if (apple.harvested) {
+                                return `
+                                    <div class="w-24 h-20 md:w-32 md:h-24 rounded-full border-4 border-dashed border-green-300/60 flex flex-col items-center justify-center text-green-100 text-xs font-bold">
+                                        <span>✅ Đã hái</span>
+                                        <span class="opacity-80">(${apple.word})</span>
+                                    </div>
+                                `;
+                            }
+                            const isSelected = gameState.r1SelectedAppleIdx === idx;
+                            return `
+                                <button
+                                    onclick="selectR1Apple(${idx})"
+                                    draggable="true"
+                                    ondragstart="dragStartR1Apple(event, ${idx})"
+                                    class="apple-3d ${isSelected ? 'apple-selected' : ''} w-24 h-20 md:w-32 md:h-24 flex items-center justify-center text-white font-black text-lg md:text-xl px-2 text-center cursor-pointer"
+                                >
+                                    <span class="drop-shadow-[0_2px_2px_rgba(0,0,0,0.5)] leading-tight">${apple.word}</span>
+                                </button>
+                            `;
+                        }).join('')}
+                    </div>
+                </div>
+
+                <!-- Khu vực những chiếc giỏ chứa vần -->
+                <div>
+                    <div class="text-center text-sm md:text-base font-black text-amber-800 mb-3">
+                        🧺 NHỮNG CHIẾC GIỎ CHỨA VẦN (Chạm hoặc kéo quả táo vào giỏ đúng)
+                    </div>
+                    <div class="grid grid-cols-3 sm:grid-cols-6 gap-3 md:gap-4">
+                        ${basketRhymes.map(rhyme => `
+                            <button
+                                onclick="chooseR1Basket('${rhyme}')"
+                                ondragover="event.preventDefault()"
+                                ondrop="dropOnR1Basket(event, '${rhyme}')"
+                                class="basket-3d btn-3d py-4 px-2 flex flex-col items-center justify-center text-white cursor-pointer"
+                            >
+                                <span class="text-xs font-bold text-amber-100 uppercase">Vần</span>
+                                <span class="text-2xl md:text-3xl font-black tracking-wide drop-shadow">${rhyme}</span>
+                            </button>
+                        `).join('')}
+                    </div>
+                </div>
+            `;
+        }
+
+        function selectR1Apple(idx) {
+            const apple = gameState.r1Apples[idx];
+            if (!apple || apple.harvested) return;
+            playSoundEffect('pop');
+            gameState.r1SelectedAppleIdx = idx;
+            // Đọc rõ tiếng/từ trên quả táo khi bé chạm vào (KHÔNG tiết lộ đáp án vần)
+            speakVietnamese(`${apple.word}. Con hãy chọn giỏ chứa vần có trong từ ${apple.word} nhé!`);
+            renderR1AppleStage(false);
+        }
+
+        function dragStartR1Apple(event, idx) {
+            gameState.r1SelectedAppleIdx = idx;
+            event.dataTransfer.setData('text/plain', idx);
+        }
+
+        function dropOnR1Basket(event, basketRhyme) {
+            event.preventDefault();
+            chooseR1Basket(basketRhyme);
+        }
+
+        function chooseR1Basket(basketRhyme) {
+            if (gameState.r1SelectedAppleIdx === null) {
+                speakVietnamese('Con hãy chạm vào một quả táo đỏ trên cây trước nhé!');
+                showFeedbackModal({
+                    isCorrect: false,
+                    emoji: '🍎👆',
+                    title: 'Con chưa hái táo nè!',
+                    message: 'Con hãy chạm vào một quả táo đỏ trên cây trước, rồi mới chọn giỏ vần nhé!',
+                    btnText: 'CON HIỂU RỒI',
+                    onClose: null
+                });
+                return;
+            }
+
+            const apple = gameState.r1Apples[gameState.r1SelectedAppleIdx];
+            if (apple.rhyme === basketRhyme) {
+                apple.harvested = true;
+                gameState.r1SelectedAppleIdx = null;
+                gameState.r1HarvestedCount += 1;
+
+                handleCorrectAnswer(
+                    `Từ "${apple.word}" có chứa vần "${apple.rhyme}"!`,
+                    () => {
+                        if (gameState.r1HarvestedCount < 9) {
+                            renderR1AppleStage(false);
+                        } else {
+                            // Chuyển sang Dạng 2 của Vòng 1: Nghe và điền vần
+                            initR1ListenStage();
+                        }
+                    }
+                );
+            } else {
+                handleWrongAnswer(apple.hint);
+            }
+        }
+
+        // VÒNG 1 - DẠNG 2: Lắng nghe – Điền vần còn thiếu
+        function initR1ListenStage() {
+            gameState.r1Stage = 2;
+            gameState.r1ListenQueue = shuffleArray(R1_LISTEN_QUESTIONS).slice(0, 6);
+            gameState.r1ListenIdx = 0;
+            gameState.hasWrongOnCurrentStep = false;
+            renderR1ListenQuestion();
+        }
+
+        function renderR1ListenQuestion() {
+            const q = gameState.r1ListenQueue[gameState.r1ListenIdx];
+            const totalR1 = 15;
+            const currentR1 = 9 + gameState.r1ListenIdx;
+            updateHUD('Vòng 1: Bé Vui Học Tiếng Việt', currentR1, totalR1);
+
+            const instruction = 'Chú Ong Vàng đang đọc một từ. Con hãy bấm nút loa để nghe và chọn vần còn thiếu điền vào chỗ trống nhé!';
+            setInstruction('Vòng 1 • Dạng 2: Lắng Nghe – Điền Vần Còn Thiếu', instruction, false);
+
+            // Đọc tự động từ cần nghe sau 300ms
+            setTimeout(() => {
+                speakVietnamese(`Con hãy nghe kỹ từ: ${q.fullWord}. ${q.fullWord}.`, 0.85);
+            }, 350);
+
+            const shuffledOptions = shuffleArray(q.options);
+            const stage = document.getElementById('game-stage');
+
+            stage.innerHTML = `
+                <div class="flex flex-col items-center justify-center my-auto py-4">
+                    <!-- Chú ong cầm thẻ từ khuyết vần -->
+                    <div class="flex flex-col sm:flex-row items-center gap-4 mb-6">
+                        <div class="text-7xl md:text-8xl animate-float">🐝</div>
+                        <div class="bg-gradient-to-br from-amber-100 to-yellow-200 border-4 border-amber-400 rounded-3xl px-8 py-6 shadow-lg text-center">
+                            <div class="text-xs font-black text-amber-700 uppercase mb-2">Thẻ từ bị khuyết vần</div>
+                            <div id="r1-listen-word-display" class="text-4xl md:text-6xl font-black text-slate-800 tracking-wider mb-4">
+                                ${q.displayTemplate.replace('...', '<span class="inline-block px-3 py-0.5 mx-1 bg-white border-b-4 border-pink-500 text-pink-500 rounded-xl">...</span>')}
+                            </div>
+                            <button
+                                onclick="speakVietnamese('${q.fullWord}', 0.82)"
+                                class="btn-3d bg-gradient-to-r from-sky-500 to-blue-600 text-white font-black text-base md:text-lg px-6 py-2.5 rounded-2xl inline-flex items-center gap-2"
+                            >
+                                <span>🔊 NGHE TỪ ĐỌC</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Các cánh hoa / thẻ vần lựa chọn -->
+                    <div class="text-sm md:text-base font-extrabold text-slate-600 mb-3">
+                        🌸 Chọn vần đúng để điền vào chỗ trống:
+                    </div>
+                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-4 w-full max-w-xl">
+                        ${shuffledOptions.map((opt, i) => {
+                            const colors = [
+                                'from-pink-400 to-rose-500',
+                                'from-purple-400 to-indigo-500',
+                                'from-emerald-400 to-teal-500',
+                                'from-orange-400 to-amber-500'
+                            ];
+                            return `
+                                <button
+                                    onclick="checkR1ListenAnswer('${opt}')"
+                                    class="btn-3d bg-gradient-to-br ${colors[i % colors.length]} text-white rounded-3xl py-5 px-4 text-3xl md:text-4xl font-black shadow-md"
+                                >
+                                    ${opt}
+                                </button>
+                            `;
+                        }).join('')}
+                    </div>
+                </div>
+            `;
+        }
+
+        function checkR1ListenAnswer(selectedRhyme) {
+            const q = gameState.r1ListenQueue[gameState.r1ListenIdx];
+            if (selectedRhyme === q.correctRhyme) {
+                // Hiển thị từ hoàn chỉnh trên thẻ
+                const disp = document.getElementById('r1-listen-word-display');
+                if (disp) {
+                    disp.innerHTML = `<span class="text-emerald-600">${q.fullWord}</span>`;
+                }
+
+                handleCorrectAnswer(
+                    `Từ hoàn chỉnh là "${q.fullWord}" với vần "${q.correctRhyme}"!`,
+                    () => {
+                        gameState.r1ListenIdx += 1;
+                        if (gameState.r1ListenIdx < gameState.r1ListenQueue.length) {
+                            renderR1ListenQuestion();
+                        } else {
+                            // Hoàn thành Vòng 1!
+                            bloomFlower(1);
+                            updateHUD('Vòng 1: Bé Vui Học Tiếng Việt', 15, 15);
+                            const cheer = `Tuyệt vời quá ${gameState.studentName} ơi! Bông hoa Vòng 1 đã nở rực rỡ rồi! Chúng mình cùng bước sang Vòng 2: Bé Tài Giỏi Tiếng Việt nhé!`;
+                            speakVietnamese(cheer);
+                            showFeedbackModal({
+                                isCorrect: true,
+                                emoji: '🌸✨',
+                                title: 'HOÀN THÀNH VÒNG 1!',
+                                message: cheer,
+                                btnText: 'SANG VÒNG 2 🏡',
+                                onClose: initRound2
+                            });
+                        }
+                    }
+                );
+            } else {
+                handleWrongAnswer(q.hint);
+            }
+        }
+
+        /* =========================================================================
+           7. VÒNG 2: BÉ TÀI GIỎI TIẾNG VIỆT (SẮP XẾP CÂU & NỐI HAI NHÓM TỪ)
+           ========================================================================= */
+        function initRound2() {
+            gameState.currentRound = 2;
+            gameState.r2Stage = 1;
+            gameState.r2SentenceIdx = 0;
+            gameState.hasWrongOnCurrentStep = false;
+            setupR2SentenceQuestion();
+        }
+
+        function setupR2SentenceQuestion() {
+            const q = R2_SENTENCE_QUESTIONS[gameState.r2SentenceIdx];
+            gameState.r2AvailableWords = shuffleArray(q.words.map((w, i) => ({ id: i, text: w })));
+            // Đảm bảo không vô tình trùng sẵn thứ tự đúng ngay từ đầu
+            if (gameState.r2AvailableWords.map(x => x.text).join(' ') === q.fullSentence && gameState.r2AvailableWords.length > 1) {
+                [gameState.r2AvailableWords[0], gameState.r2AvailableWords[1]] = [gameState.r2AvailableWords[1], gameState.r2AvailableWords[0]];
+            }
+            gameState.r2ChosenWords = [];
+            renderR2SentenceStage(true);
+        }
+
+        function renderR2SentenceStage(shouldSpeak = false) {
+            const totalR2 = 8; // 4 câu sắp xếp + 4 cặp nối từ
+            const currentR2 = gameState.r2SentenceIdx;
+            updateHUD('Vòng 2: Bé Tài Giỏi Tiếng Việt', currentR2, totalR2);
+
+            setInstruction(
+                'Vòng 2 • Dạng 1: Sắp Xếp Từ Thành Câu Hoàn Chỉnh',
+                'Con hãy chạm vào các thẻ từ bên dưới để xếp thành câu có nghĩa theo đúng thứ tự, sau đó bấm nút KIỂM TRA nhé!',
+                shouldSpeak
+            );
+
+            const q = R2_SENTENCE_QUESTIONS[gameState.r2SentenceIdx];
+            const stage = document.getElementById('game-stage');
+
+            stage.innerHTML = `
+                <div class="flex flex-col justify-between h-full gap-5">
+                    <!-- Con đường đến ngôi nhà tri thức -->
+                    <div class="bg-gradient-to-r from-green-100 via-emerald-50 to-amber-100 rounded-2xl p-3 border-2 border-green-300 flex items-center justify-between">
+                        <div class="flex items-center gap-2 text-sm md:text-base font-extrabold text-emerald-800">
+                            <span>🐇 Bước chân trên con đường tri thức: Câu ${gameState.r2SentenceIdx + 1}/4</span>
+                        </div>
+                        <div class="text-2xl md:text-3xl">
+                            ${'🐾'.repeat(gameState.r2SentenceIdx + 1)} 🏡
+                        </div>
+                    </div>
+
+                    <!-- Khung ô trống để xếp câu -->
+                    <div class="bg-sky-50 border-4 border-dashed border-sky-300 rounded-3xl p-5 min-h-[115px] flex flex-wrap items-center justify-center gap-3">
+                        ${gameState.r2ChosenWords.length === 0 ? `
+                            <span class="text-slate-400 font-extrabold text-base md:text-lg">
+                                👇 Chạm vào các thẻ từ bên dưới để đưa lên đây nhé!
+                            </span>
+                        ` : gameState.r2ChosenWords.map((item, idx) => `
+                            <button
+                                onclick="removeWordFromSentence(${idx})"
+                                class="btn-3d bg-gradient-to-b from-amber-300 to-amber-400 text-slate-900 border-2 border-amber-500 px-5 py-3 rounded-2xl text-xl md:text-2xl font-black"
+                                title="Chạm để bỏ thẻ từ này xuống"
+                            >
+                                ${item.text}
+                            </button>
+                        `).join('')}
+                    </div>
+
+                    <!-- Các thẻ từ bị xáo trộn -->
+                    <div class="flex flex-wrap items-center justify-center gap-3 py-2">
+                        ${gameState.r2AvailableWords.map((item, idx) => `
+                            <button
+                                onclick="addWordToSentence(${idx})"
+                                class="btn-3d bg-gradient-to-b from-white to-pink-50 text-pink-700 border-3 border-pink-300 px-6 py-3.5 rounded-2xl text-xl md:text-2xl font-black"
+                            >
+                                ${item.text}
+                            </button>
+                        `).join('')}
+                    </div>
+
+                    <!-- Nút Làm lại & Kiểm tra -->
+                    <div class="flex flex-wrap items-center justify-center gap-4 pt-2">
+                        <button
+                            onclick="setupR2SentenceQuestion()"
+                            class="btn-3d bg-slate-200 text-slate-700 font-black text-base md:text-lg px-6 py-3 rounded-2xl"
+                        >
+                            🔄 Xếp lại
+                        </button>
+                        <button
+                            onclick="checkR2Sentence()"
+                            class="btn-3d bg-gradient-to-r from-emerald-500 to-green-600 text-white font-black text-lg md:text-xl px-9 py-3.5 rounded-2xl"
+                        >
+                            ✅ KIỂM TRA
+                        </button>
+                    </div>
+                </div>
+            `;
+        }
+
+        function addWordToSentence(availIdx) {
+            playSoundEffect('pop');
+            const wordObj = gameState.r2AvailableWords.splice(availIdx, 1)[0];
+            gameState.r2ChosenWords.push(wordObj);
+            speakVietnamese(wordObj.text, 1.0);
+            renderR2SentenceStage(false);
+        }
+
+        function removeWordFromSentence(chosenIdx) {
+            playSoundEffect('pop');
+            const wordObj = gameState.r2ChosenWords.splice(chosenIdx, 1)[0];
+            gameState.r2AvailableWords.push(wordObj);
+            renderR2SentenceStage(false);
+        }
+
+        function checkR2Sentence() {
+            const q = R2_SENTENCE_QUESTIONS[gameState.r2SentenceIdx];
+            if (gameState.r2ChosenWords.length < q.words.length) {
+                handleWrongAnswer('Con hãy xếp đủ tất cả các thẻ từ lên khung rồi mới bấm Kiểm tra nhé!');
+                return;
+            }
+
+            const userSentence = gameState.r2ChosenWords.map(w => w.text).join(' ');
+            if (userSentence === q.fullSentence) {
+                handleCorrectAnswer(
+                    `Con đã ghép đúng câu: "${q.fullSentence}"`,
+                    () => {
+                        gameState.r2SentenceIdx += 1;
+                        if (gameState.r2SentenceIdx < R2_SENTENCE_QUESTIONS.length) {
+                            setupR2SentenceQuestion();
+                        } else {
+                            // Chuyển sang Dạng 2 của Vòng 2: Nối hai nhóm từ
+                            initR2MatchStage();
+                        }
+                    }
+                );
+            } else {
+                handleWrongAnswer(q.hint);
+            }
+        }
+
+        // VÒNG 2 - DẠNG 2: Nối hai nhóm từ để tạo thành câu hoàn chỉnh
+        function initR2MatchStage() {
+            gameState.r2Stage = 2;
+            gameState.r2SelectedLeftId = null;
+            gameState.r2MatchedIds = [];
+            gameState.r2RightShuffled = shuffleArray(R2_MATCH_PAIRS);
+            gameState.hasWrongOnCurrentStep = false;
+            renderR2MatchStage(true);
+        }
+
+        function renderR2MatchStage(shouldSpeak = false) {
+            const totalR2 = 8;
+            const currentR2 = 4 + gameState.r2MatchedIds.length;
+            updateHUD('Vòng 2: Bé Tài Giỏi Tiếng Việt', currentR2, totalR2);
+
+            setInstruction(
+                'Vòng 2 • Dạng 2: Nối Hai Nhóm Từ Để Tạo Thành Câu',
+                'Con hãy chạm vào một cụm từ ở cột bên trái, sau đó chạm vào cụm từ phù hợp ở cột bên phải để nối thành câu hoàn chỉnh nhé!',
+                shouldSpeak
+            );
+
+            const stage = document.getElementById('game-stage');
+            const colorBadges = ['bg-sky-500', 'bg-pink-500', 'bg-amber-500', 'bg-purple-500'];
+
+            stage.innerHTML = `
+                <div class="relative py-2">
+                    <!-- SVG vẽ đường nối xanh giữa 2 cột -->
+                    <svg id="r2-match-svg" class="absolute inset-0 w-full h-full pointer-events-none z-10"></svg>
+
+                    <div class="grid grid-cols-2 gap-6 sm:gap-12 md:gap-20 relative z-20">
+                        <!-- CỘT A (BÊN TRÁI) -->
+                        <div class="space-y-4">
+                            <div class="text-center font-black text-sky-700 bg-sky-100 py-1.5 rounded-xl text-sm md:text-base">
+                                CỘT A
+                            </div>
+                            ${R2_MATCH_PAIRS.map((pair, idx) => {
+                                const isMatched = gameState.r2MatchedIds.includes(pair.id);
+                                const isSelected = gameState.r2SelectedLeftId === pair.id;
+                                return `
+                                    <button
+                                        id="left-node-${pair.id}"
+                                        onclick="selectR2Left('${pair.id}')"
+                                        ${isMatched ? 'disabled' : ''}
+                                        class="w-full py-4 px-3 md:px-5 rounded-2xl font-black text-lg md:text-2xl text-left flex items-center justify-between transition-all ${
+                                            isMatched
+                                                ? 'bg-emerald-100 border-3 border-emerald-500 text-emerald-800'
+                                                : isSelected
+                                                    ? 'bg-yellow-200 border-4 border-amber-500 text-slate-900 scale-105 shadow-lg'
+                                                    : 'btn-3d bg-sky-50 border-3 border-sky-300 text-sky-900'
+                                        }"
+                                    >
+                                        <span>${pair.left}</span>
+                                        <span class="w-4 h-4 rounded-full ${isMatched ? 'bg-emerald-500' : colorBadges[idx]} inline-block shrink-0"></span>
+                                    </button>
+                                `;
+                            }).join('')}
+                        </div>
+
+                        <!-- CỘT B (BÊN PHẢI) -->
+                        <div class="space-y-4">
+                            <div class="text-center font-black text-amber-700 bg-amber-100 py-1.5 rounded-xl text-sm md:text-base">
+                                CỘT B
+                            </div>
+                            ${gameState.r2RightShuffled.map((pair, idx) => {
+                                const isMatched = gameState.r2MatchedIds.includes(pair.id);
+                                return `
+                                    <button
+                                        id="right-node-${pair.id}"
+                                        onclick="selectR2Right('${pair.id}')"
+                                        ${isMatched ? 'disabled' : ''}
+                                        class="w-full py-4 px-3 md:px-5 rounded-2xl font-black text-lg md:text-2xl text-left flex items-center gap-3 transition-all ${
+                                            isMatched
+                                                ? 'bg-emerald-100 border-3 border-emerald-500 text-emerald-800'
+                                                : 'btn-3d bg-amber-50 border-3 border-amber-300 text-amber-900'
+                                        }"
+                                    >
+                                        <span class="w-4 h-4 rounded-full ${isMatched ? 'bg-emerald-500' : 'bg-amber-400'} inline-block shrink-0"></span>
+                                        <span>${pair.right}</span>
+                                    </button>
+                                `;
+                            }).join('')}
+                        </div>
+                    </div>
+                </div>
+            `;
+
+            // Vẽ lại các đường nối xanh đã hoàn thành
+            setTimeout(drawMatchedLines, 50);
+        }
+
+        function drawMatchedLines() {
+            const svg = document.getElementById('r2-match-svg');
+            if (!svg) return;
+            const svgRect = svg.getBoundingClientRect();
+            let linesHtml = '';
+
+            gameState.r2MatchedIds.forEach(id => {
+                const leftEl = document.getElementById(`left-node-${id}`);
+                const rightEl = document.getElementById(`right-node-${id}`);
+                if (leftEl && rightEl) {
+                    const lRect = leftEl.getBoundingClientRect();
+                    const rRect = rightEl.getBoundingClientRect();
+                    const x1 = lRect.right - svgRect.left;
+                    const y1 = lRect.top + lRect.height / 2 - svgRect.top;
+                    const x2 = rRect.left - svgRect.left;
+                    const y2 = rRect.top + rRect.height / 2 - svgRect.top;
+                    linesHtml += `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#10b981" stroke-width="6" stroke-linecap="round" />`;
+                }
+            });
+            svg.innerHTML = linesHtml;
+        }
+
+        window.addEventListener('resize', drawMatchedLines);
+
+        function selectR2Left(id) {
+            if (gameState.r2MatchedIds.includes(id)) return;
+            playSoundEffect('pop');
+            gameState.r2SelectedLeftId = id;
+            const pair = R2_MATCH_PAIRS.find(p => p.id === id);
+            speakVietnamese(pair.left);
+            renderR2MatchStage(false);
+        }
+
+        function selectR2Right(rightId) {
+            if (!gameState.r2SelectedLeftId) {
+                speakVietnamese('Con hãy chọn một cụm từ ở Cột A bên trái trước nhé!');
+                return;
+            }
+
+            if (gameState.r2SelectedLeftId === rightId) {
+                const matchedPair = R2_MATCH_PAIRS.find(p => p.id === rightId);
+                gameState.r2MatchedIds.push(rightId);
+                gameState.r2SelectedLeftId = null;
+
+                renderR2MatchStage(false);
+
+                handleCorrectAnswer(
+                    `Con nối đúng câu: "${matchedPair.full}"`,
+                    () => {
+                        if (gameState.r2MatchedIds.length === R2_MATCH_PAIRS.length) {
+                            // Hoàn thành Vòng 2!
+                            bloomFlower(2);
+                            updateHUD('Vòng 2: Bé Tài Giỏi Tiếng Việt', 8, 8);
+                            const cheer = `Hoan hô ${gameState.studentName}! Con đã mở được cánh cửa Ngôi nhà tri thức và làm nở bông hoa Vòng 2! Bây giờ chúng mình cùng tiến vào Vòng 3: Bé Thông Minh – Chinh Phục Toán Học nhé!`;
+                            speakVietnamese(cheer);
+                            showFeedbackModal({
+                                isCorrect: true,
+                                emoji: '🌺🏡',
+                                title: 'HOÀN THÀNH VÒNG 2!',
+                                message: cheer,
+                                btnText: 'SANG VÒNG 3 🌻',
+                                onClose: initRound3
+                            });
+                        }
+                    }
+                );
+            } else {
+                const leftPair = R2_MATCH_PAIRS.find(p => p.id === gameState.r2SelectedLeftId);
+                handleWrongAnswer(`Cụm từ "${leftPair.left}" chưa ghép hợp với cụm từ này. Con thử chọn cụm từ khác ở cột B nhé!`);
+            }
+        }
+
+        /* =========================================================================
+           8. VÒNG 3: BÉ THÔNG MINH – CHINH PHỤC TOÁN HỌC
+           ========================================================================= */
+        function initRound3() {
+            gameState.currentRound = 3;
+            gameState.r3Stage = 1;
+            gameState.r3FillIdx = 0;
+            gameState.hasWrongOnCurrentStep = false;
+            renderR3FillStage(true);
+        }
+
+        function renderR3FillStage(shouldSpeak = false) {
+            const totalR3 = 7; // 2 câu điền số + 5 câu quan sát tranh viết phép tính = 7 câu = 70 điểm (Tổng 3 vòng = 30 câu = 300 điểm)
+            const currentR3 = gameState.r3FillIdx;
+            updateHUD('Vòng 3: Bé Thông Minh Toán Học', currentR3, totalR3);
+
+            const q = R3_FILL_QUESTIONS[gameState.r3FillIdx];
+            setInstruction(
+                'Vòng 3 • Dạng 1: Điền Số Còn Thiếu',
+                `${q.label} Con hãy chọn số thích hợp từ 0 đến 10 bên dưới để điền vào ô trống nhé!`,
+                shouldSpeak
+            );
+
+            const stage = document.getElementById('game-stage');
+            stage.innerHTML = `
+                <div class="flex flex-col items-center justify-between h-full gap-5 py-2">
+                    ${q.type === 'chain' ? `
+                        <div class="bg-amber-100 border-2 border-amber-300 px-5 py-2 rounded-2xl text-base md:text-lg font-black text-amber-800">
+                            🌼 Sơ đồ số: ${q.chainDisplay} (Ta đã biết: ${q.step1Text})
+                        </div>
+                    ` : ''}
+
+                    <!-- Bông hoa phép tính 3D -->
+                    <div class="bg-gradient-to-br from-sky-100 via-white to-amber-100 border-4 border-amber-300 rounded-[36px] px-6 py-8 md:px-12 md:py-10 shadow-lg flex items-center justify-center gap-3 md:gap-5">
+                        <span class="text-4xl md:text-5xl font-black text-sky-700 bg-white w-16 h-16 md:w-20 md:h-20 rounded-2xl flex items-center justify-center shadow border-2 border-sky-200">
+                            ${q.parts[0]}
+                        </span>
+                        <span class="text-4xl md:text-5xl font-black text-rose-500">
+                            ${q.parts[1]}
+                        </span>
+                        <span class="text-4xl md:text-5xl font-black text-sky-700 bg-white w-16 h-16 md:w-20 md:h-20 rounded-2xl flex items-center justify-center shadow border-2 border-sky-200">
+                            ${q.parts[2]}
+                        </span>
+                        <span class="text-4xl md:text-5xl font-black text-slate-600">
+                            =
+                        </span>
+                        <div id="r3-fill-slot" class="text-4xl md:text-5xl font-black text-pink-600 bg-yellow-100 border-4 border-dashed border-pink-400 w-20 h-20 md:w-24 md:h-24 rounded-3xl flex items-center justify-center shadow-inner animate-pulse-gentle">
+                            ?
+                        </div>
+                    </div>
+
+                    <!-- Bảng số từ 0 đến 10 -->
+                    <div class="w-full max-w-2xl">
+                        <div class="text-center text-xs md:text-sm font-extrabold text-slate-500 mb-2">
+                            🔢 Chạm vào số đúng trong bảng số từ 0 đến 10:
+                        </div>
+                        <div class="grid grid-cols-6 sm:grid-cols-11 gap-2">
+                            ${[0,1,2,3,4,5,6,7,8,9,10].map(num => `
+                                <button
+                                    onclick="checkR3FillAnswer(${num})"
+                                    class="num-key rounded-2xl py-3 md:py-4 text-xl md:text-2xl font-black text-sky-800 hover:bg-sky-50"
+                                >
+                                    ${num}
+                                </button>
+                            `).join('')}
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function checkR3FillAnswer(selectedNum) {
+            const q = R3_FILL_QUESTIONS[gameState.r3FillIdx];
+            if (selectedNum === q.answer) {
+                const slot = document.getElementById('r3-fill-slot');
+                if (slot) {
+                    slot.textContent = selectedNum;
+                    slot.classList.remove('border-dashed', 'border-pink-400', 'text-pink-600');
+                    slot.classList.add('border-solid', 'border-emerald-500', 'bg-emerald-100', 'text-emerald-700');
+                }
+
+                handleCorrectAnswer(
+                    `Phép tính ${q.parts[0]} trừ ${q.parts[2]} bằng ${q.answer}!`,
+                    () => {
+                        gameState.r3FillIdx += 1;
+                        // Làm 2 câu điền số tiêu biểu (Tổng Vòng 3: 2 + 5 = 7 câu = 70 điểm; Tổng cả 3 vòng: 150 + 80 + 70 = 300 điểm)
+                        if (gameState.r3FillIdx < 2) {
+                            renderR3FillStage(true);
+                        } else {
+                            // Chuyển sang Dạng 2 của Vòng 3: Quan sát tranh viết phép tính
+                            initR3PictureStage();
+                        }
+                    }
+                );
+            } else {
+                handleWrongAnswer(q.hint);
+            }
+        }
+
+        // VÒNG 3 - DẠNG 2: Quan sát tranh – Viết phép tính (Đúng 5 tranh trong tài liệu)
+        function initR3PictureStage() {
+            gameState.r3Stage = 2;
+            gameState.r3PicIdx = 0;
+            gameState.hasWrongOnCurrentStep = false;
+            setupR3PictureQuestion();
+        }
+
+        function setupR3PictureQuestion() {
+            gameState.r3PicInputs = [null, null, null];
+            gameState.r3ActiveSlot = 0;
+            renderR3PictureStage(true);
+        }
+
+        // Vẽ minh họa SVG sắc nét, đếm rõ ràng từng đối tượng đúng như trong sách bài tập
+        function buildPictureSVG(sceneType) {
+            if (sceneType === 'birds') {
+                // Tranh 1: 4 con chim đậu trên cành + 2 con chim bay đi = 6 con chim
+                return `
+                    <div class="bg-gradient-to-b from-sky-100 to-emerald-50 rounded-3xl p-4 border-4 border-pink-200 flex flex-col sm:flex-row items-center justify-around gap-4">
+                        <div class="text-center">
+                            <div class="bg-amber-700 h-3 w-48 rounded-full mt-12 relative flex justify-around items-end pb-2 px-2">
+                                <span class="text-4xl -mt-10">🐦</span>
+                                <span class="text-4xl -mt-10">🐦</span>
+                                <span class="text-4xl -mt-10">🐦</span>
+                                <span class="text-4xl -mt-10">🐦</span>
+                            </div>
+                            <span class="text-xs font-extrabold text-slate-600 mt-2 block">4 con chim ở lại trên cành</span>
+                        </div>
+                        <div class="text-3xl font-black text-pink-500">➔</div>
+                        <div class="text-center bg-white/80 px-5 py-3 rounded-2xl border-2 border-dashed border-sky-300">
+                            <div class="flex gap-3 text-4xl mb-1">
+                                <span class="animate-float">🕊️</span>
+                                <span class="animate-float" style="animation-delay:0.4s">🕊️</span>
+                            </div>
+                            <span class="text-xs font-extrabold text-sky-700">2 con chim bay đi</span>
+                        </div>
+                    </div>
+                `;
+            } else if (sceneType === 'fruits') {
+                // Tranh 2: Đĩa lớn có 5 quả dâu, Nam lấy đi 3 quả dâu trên đĩa nhỏ (không có bàn tay màu vàng)
+                return `
+                    <div class="bg-gradient-to-b from-sky-100 to-blue-50 rounded-3xl p-4 border-4 border-sky-200 flex flex-col sm:flex-row items-center justify-around gap-4">
+                        <div class="text-center">
+                            <div class="bg-white border-4 border-slate-200 rounded-[50%] px-6 py-3 shadow-md flex flex-wrap justify-center gap-2 max-w-[210px]">
+                                <span class="text-3xl">🍓</span><span class="text-3xl">🍓</span><span class="text-3xl">🍓</span>
+                                <span class="text-3xl">🍓</span><span class="text-3xl">🍓</span>
+                            </div>
+                            <span class="text-xs font-extrabold text-slate-600 mt-1 block">Trên đĩa có 5 quả dâu</span>
+                        </div>
+                        <div class="text-3xl font-black text-sky-500">➔</div>
+                        <div class="text-center">
+                            <div class="bg-white border-4 border-amber-200 rounded-[50%] px-5 py-3 shadow-md flex items-center gap-1.5">
+                                <span class="text-3xl">🍓</span><span class="text-3xl">🍓</span><span class="text-3xl">🍓</span>
+                            </div>
+                            <span class="text-xs font-extrabold text-amber-700 mt-1 block">Nam lấy đi 3 quả dâu trên đĩa nhỏ</span>
+                        </div>
+                    </div>
+                `;
+            } else if (sceneType === 'stars') {
+                // Tranh 3: Khay có 6 ngôi sao, tay lấy đi 1 ngôi sao
+                return `
+                    <div class="bg-gradient-to-b from-lime-100 to-green-50 rounded-3xl p-4 border-4 border-lime-300 flex flex-col sm:flex-row items-center justify-around gap-4">
+                        <div class="text-center">
+                            <div class="bg-amber-200 border-4 border-amber-500 rounded-2xl px-5 py-3 shadow grid grid-cols-3 gap-2">
+                                <span class="text-3xl">⭐</span><span class="text-3xl">⭐</span><span class="text-3xl">⭐</span>
+                                <span class="text-3xl">⭐</span><span class="text-3xl">⭐</span><span class="text-3xl">⭐</span>
+                            </div>
+                            <span class="text-xs font-extrabold text-slate-600 mt-1 block">Trong khay có 6 ngôi sao</span>
+                        </div>
+                        <div class="text-3xl font-black text-emerald-600">➔</div>
+                        <div class="text-center bg-white/80 px-5 py-3 rounded-2xl border-2 border-dashed border-amber-400">
+                            <div class="text-4xl">🤏⭐</div>
+                            <span class="text-xs font-extrabold text-amber-700 mt-1 block">Lấy ra 1 ngôi sao</span>
+                        </div>
+                    </div>
+                `;
+            } else if (sceneType === 'cars') {
+                // Tranh 4: 3 ô tô đang đỗ + 2 ô tô rời đi = 5 ô tô
+                return `
+                    <div class="bg-gradient-to-b from-purple-100 to-pink-50 rounded-3xl p-4 border-4 border-purple-200 flex flex-col sm:flex-row items-center justify-around gap-4">
+                        <div class="text-center">
+                            <div class="bg-slate-200 border-4 border-slate-400 rounded-2xl px-5 py-3 flex gap-3">
+                                <span class="text-4xl">🚗</span>
+                                <span class="text-4xl">🚙</span>
+                                <span class="text-4xl">🚕</span>
+                            </div>
+                            <span class="text-xs font-extrabold text-slate-600 mt-1 block">3 ô tô còn lại trong bãi</span>
+                        </div>
+                        <div class="text-3xl font-black text-purple-500">➔</div>
+                        <div class="text-center bg-white/80 px-5 py-3 rounded-2xl border-2 border-dashed border-purple-300">
+                            <div class="flex gap-2 text-4xl">
+                                <span>🚙</span><span>🚗</span>
+                            </div>
+                            <span class="text-xs font-extrabold text-purple-700 mt-1 block">2 ô tô chạy đi</span>
+                        </div>
+                    </div>
+                `;
+            } else {
+                // Tranh 5: Hai bạn nhỏ, đĩa 4 quả táo nguyên + 4 quả táo đã ăn hết (Tổng 8 quả táo)
+                return `
+                    <div class="bg-gradient-to-b from-amber-100 to-orange-50 rounded-3xl p-4 border-4 border-amber-300 flex flex-col items-center">
+                        <div class="flex items-center gap-6 mb-2 text-4xl">
+                            <span>👦🏻</span>
+                            <span class="text-sm font-black bg-white px-3 py-1 rounded-full text-amber-700 border border-amber-300">Hai bạn cùng ăn táo</span>
+                            <span>👧🏻</span>
+                        </div>
+                        <div class="flex flex-wrap items-center justify-center gap-6">
+                            <div class="bg-white border-4 border-slate-200 rounded-full px-5 py-2.5 shadow flex gap-2 text-3xl">
+                                <span>🍎</span><span>🍎</span><span>🍎</span><span>🍎</span>
+                            </div>
+                            <div class="bg-amber-200/80 border-2 border-amber-400 rounded-2xl px-4 py-2.5 flex gap-2 text-3xl">
+                                <span title="Quả táo đã ăn">🍏🍽️</span>
+                                <span title="Quả táo đã ăn">🍏🍽️</span>
+                                <span title="Quả táo đã ăn">🍏🍽️</span>
+                                <span title="Quả táo đã ăn">🍏🍽️</span>
+                            </div>
+                        </div>
+                        <span class="text-xs font-extrabold text-slate-700 mt-2">
+                            Có tất cả 8 quả táo (4 quả nguyên trên đĩa và 4 quả đã ăn hết)
+                        </span>
+                    </div>
+                `;
+            }
+        }
+
+        function renderR3PictureStage(shouldSpeak = false) {
+            const totalR3 = 7;
+            const currentR3 = 2 + gameState.r3PicIdx;
+            updateHUD('Vòng 3: Bé Thông Minh Toán Học', currentR3, totalR3);
+
+            const q = R3_PICTURE_QUESTIONS[gameState.r3PicIdx];
+            setInstruction(
+                `Vòng 3 • Dạng 2: Quan Sát Tranh – Viết Phép Tính (${gameState.r3PicIdx + 1}/5)`,
+                `${q.title} ${q.description}`,
+                shouldSpeak
+            );
+
+            const stage = document.getElementById('game-stage');
+            stage.innerHTML = `
+                <div class="flex flex-col justify-between gap-4">
+                    <!-- Bức tranh minh họa -->
+                    ${buildPictureSVG(q.sceneType)}
+
+                    <!-- Cấu trúc phép tính □ - □ = □ -->
+                    <div class="flex items-center justify-center gap-2 sm:gap-4 my-1">
+                        ${[0, 1, 2].map(slotIdx => {
+                            const val = gameState.r3PicInputs[slotIdx];
+                            const isActive = gameState.r3ActiveSlot === slotIdx;
+                            return `
+                                <button
+                                    onclick="setR3ActiveSlot(${slotIdx})"
+                                    class="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl text-3xl sm:text-4xl font-black flex items-center justify-center transition-all ${
+                                        isActive
+                                            ? 'bg-yellow-200 border-4 border-pink-500 text-pink-700 scale-105 shadow-md'
+                                            : 'bg-white border-3 border-sky-300 text-slate-800'
+                                    }"
+                                >
+                                    ${val !== null ? val : '?'}
+                                </button>
+                                ${slotIdx === 0 ? '<span class="text-3xl sm:text-4xl font-black text-rose-500">-</span>' : ''}
+                                ${slotIdx === 1 ? '<span class="text-3xl sm:text-4xl font-black text-slate-700">=</span>' : ''}
+                            `;
+                        }).join('')}
+
+                        <button
+                            onclick="checkR3PictureEquation()"
+                            class="btn-3d bg-gradient-to-r from-emerald-500 to-green-600 text-white font-black text-base sm:text-lg px-5 py-4 rounded-2xl ml-2"
+                        >
+                            ✅ KIỂM TRA
+                        </button>
+                    </div>
+
+                    <!-- Bảng công cụ chọn số 0 - 10 -->
+                    <div class="grid grid-cols-6 sm:grid-cols-11 gap-1.5 sm:gap-2">
+                        ${[0,1,2,3,4,5,6,7,8,9,10].map(num => `
+                            <button
+                                onclick="inputR3PicNumber(${num})"
+                                class="num-key rounded-xl py-2.5 sm:py-3 text-lg sm:text-xl font-black text-sky-800"
+                            >
+                                ${num}
+                            </button>
+                        `).join('')}
+                    </div>
+                </div>
+            `;
+        }
+
+        function setR3ActiveSlot(slotIdx) {
+            playSoundEffect('pop');
+            gameState.r3ActiveSlot = slotIdx;
+            renderR3PictureStage(false);
+        }
+
+        function inputR3PicNumber(num) {
+            playSoundEffect('pop');
+            gameState.r3PicInputs[gameState.r3ActiveSlot] = num;
+            // Tự động nhảy sang ô trống tiếp theo
+            if (gameState.r3ActiveSlot < 2) {
+                gameState.r3ActiveSlot += 1;
+            }
+            renderR3PictureStage(false);
+        }
+
+        function checkR3PictureEquation() {
+            const q = R3_PICTURE_QUESTIONS[gameState.r3PicIdx];
+            const [a, b, c] = gameState.r3PicInputs;
+
+            if (a === null || b === null || c === null) {
+                handleWrongAnswer('Con hãy điền đủ cả 3 ô số trong phép tính trừ nhé!');
+                return;
+            }
+
+            if (a === q.eq[0] && b === q.eq[1] && c === q.eq[2]) {
+                handleCorrectAnswer(
+                    `Phép tính theo tranh chính xác là: ${a} trừ ${b} bằng ${c}!`,
+                    () => {
+                        gameState.r3PicIdx += 1;
+                        if (gameState.r3PicIdx < R3_PICTURE_QUESTIONS.length) {
+                            setupR3PictureQuestion();
+                        } else {
+                            // Hoàn thành Vòng 3 và toàn bộ trò chơi!
+                            bloomFlower(3);
+                            updateHUD('Vòng 3: Bé Thông Minh Toán Học', 7, 7);
+                            showEndScreen();
+                        }
+                    }
+                );
+            } else {
+                handleWrongAnswer(q.hint);
+            }
+        }
+
+        /* =========================================================================
+           9. MÀN HÌNH KẾT THÚC & CHƠI LẠI
+           ========================================================================= */
+        function showEndScreen() {
+            playSoundEffect('victory');
+
+            document.getElementById('screen-game').classList.add('hidden');
+            document.getElementById('top-hud').classList.add('hidden');
+            document.getElementById('screen-end').classList.remove('hidden');
+
+            // Điền thông tin tổng kết (Tổng 30 câu = 300 điểm)
+            document.getElementById('end-student-name').textContent = gameState.studentName;
+            document.getElementById('end-total-score').textContent = gameState.score;
+            document.getElementById('end-total-questions').textContent = `${gameState.totalCompleted} / 30`;
+            document.getElementById('end-correct-count').textContent = `${gameState.totalCompleted} câu`;
+            document.getElementById('end-r1-score').textContent = `${gameState.roundScores[1]} điểm`;
+            document.getElementById('end-r2-score').textContent = `${gameState.roundScores[2]} điểm`;
+            document.getElementById('end-r3-score').textContent = `${gameState.roundScores[3]} điểm`;
+
+            // Pháo hoa rực rỡ
+            if (typeof confetti === 'function') {
+                confetti({ particleCount: 120, spread: 90, origin: { y: 0.6 } });
+                setTimeout(() => confetti({ particleCount: 90, spread: 100, origin: { y: 0.5 } }), 600);
+            }
+
+            const finalSpeech = `Chúc mừng con ${gameState.studentName} đã hoàn thành xuất sắc hành trình khám phá Khu vườn tri thức với tổng số ${gameState.score} điểm! Cô Mai Ly chúc mừng con đã hoàn thành bài tập! Con đã rất cố gắng và hoàn thành ba vòng thử thách. Cô khen con! Hãy tiếp tục chăm chỉ học tập và khám phá thật nhiều điều bổ ích nhé!`;
+            speakVietnamese(finalSpeech, 0.94);
+        }
+
+        function resetAndPlayAgain() {
+            gameState.score = 0;
+            gameState.roundScores = { 1: 0, 2: 0, 3: 0 };
+            gameState.totalCompleted = 0;
+            gameState.totalCorrectFirstTry = 0;
+
+            // Reset 3 bông hoa
+            [1, 2, 3].forEach(num => {
+                const icon = document.getElementById(`flower-icon-${num}`);
+                if (icon) {
+                    icon.classList.add('grayscale', 'opacity-50');
+                    icon.classList.remove('scale-125', 'drop-shadow-md');
+                }
+            });
+
+            document.getElementById('screen-end').classList.add('hidden');
+            document.getElementById('top-hud').classList.remove('hidden');
+            document.getElementById('screen-game').classList.remove('hidden');
+
+            speakVietnamese(`Chúng mình cùng khám phá lại Khu vườn tri thức nhé ${gameState.studentName}!`);
+            initRound1();
+        }
+
+        function finishAndGoodbye() {
+            const byeMsg = `Tạm biệt con ${gameState.studentName}! Hẹn gặp lại con trong những bài học vui tiếp theo ở Khu vườn tri thức nhé!`;
+            speakVietnamese(byeMsg);
+            showFeedbackModal({
+                isCorrect: true,
+                emoji: '👋🌈',
+                title: 'TẠM BIỆT CON!',
+                message: byeMsg,
+                btnText: 'VỀ MÀN HÌNH CHÍNH 🏡',
+                onClose: () => {
+                    document.getElementById('screen-end').classList.add('hidden');
+                    document.getElementById('top-hud').classList.add('hidden');
+                    document.getElementById('screen-start').classList.remove('hidden');
+                }
+            });
+        }
+    </script>
+</body>
+</html>
